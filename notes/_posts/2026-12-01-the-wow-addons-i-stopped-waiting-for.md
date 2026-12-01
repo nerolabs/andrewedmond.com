@@ -1,14 +1,16 @@
 ---
-title: The WoW addons I stopped waiting for
+title: The things I stopped waiting for
 slug: the-wow-addons-i-stopped-waiting-for
 date: 2026-12-01
 photo: /notes/assets/the-wow-addons-i-stopped-waiting-for.jpg
 photoAlt: Illustration: a man at a gaming desk with Claude Code and World of Warcraft on screen, and panels for three addons, Remaining Achievements, BrinyBest and CursedSurges.
 photoCaption: Image made with ChatGPT.
-description: For 22 years I waited for someone to build the World of Warcraft addons I wanted. Semi-retired, with AI coding tools, I built three myself.
+description: For 22 years I waited for someone to build the World of Warcraft addons I wanted. Semi-retired, with AI coding tools, I built three, then a TV app for my son.
 ---
 
-Lab Notes (December 1st): For 22 years I played World of Warcraft as a semi-casual player and waited for someone to build the addons I wanted. Semi-retired, and armed with AI coding tools, I stopped waiting.
+Lab Notes (December 1st): For 22 years I played World of Warcraft as a semi-casual player and waited for someone to build the addons I wanted. Semi-retired, and armed with AI coding tools, I stopped waiting. Then I found more things on the "someday" list.
+
+## Three World of Warcraft addons
 
 Three are now public, each translated into at least 10 languages:
 
@@ -16,9 +18,23 @@ Three are now public, each translated into at least 10 languages:
 - **BrinyBest:** a fish score and catch rank by zone, for one fishing achievement. 1,233 downloads in its first five days. ([CurseForge](https://www.curseforge.com/wow/addons/brinybest) · [GitHub](https://github.com/nerolabs/BrinyBest))
 - **CursedSurges:** a countdown, map pin and chat alert for a timed event. Empty repository at 1:05 pm, public by about 3:15 pm. ([CurseForge](https://www.curseforge.com/wow/addons/cursedsurges) · [GitHub](https://github.com/nerolabs/CursedSurges))
 
+Together they have about 31,700 downloads on CurseForge as of today.
+
 The best part: players in zone chat asked for features while I was still testing. Versions 1.1 to 1.4 were all their requests.
 
-This is the quiet change for builders who've stepped back: the list of "someday someone should build this" now takes a weekend, or in my case, an afternoon.
+## A TV app for a four-year-old
+
+Another afternoon, I set out to build a TV app for our four-year-old: only the shows, movies and music he loves, each one approved by his parents. He moves with the remote's arrows and presses OK, and it opens straight in YouTube or Apple TV.
+
+I don't know how to program a smart TV, and I don't know the languages they use. I just asked. Claude had a first version running on our TV about seven minutes after I said yes to installing the developer tools, and the app was set up in under an hour. The rest of that afternoon went on making it his: big tiles with cover art, a row for YouTube and a row for movies.
+
+Adding a show is one line in a list. Since then we've added Dora, Go Diego Go, a Books tile and a playlist of his favourites. It's used every single day before nap time now.
+
+![The TV picker: a row of kids' YouTube tiles, including Favorites, Ms Rachel, Sesame Street, Peppa Pig, Bluey and Queen, and a row of Apple TV movies, including Finding Nemo, Monsters, Inc. and Kung Fu Panda. The Favorites tile has a black focus ring.](/notes/assets/the-wow-addons-i-stopped-waiting-for-tv-picker.jpg "The real picker from our TV. The first row's title normally carries his name.")
+
+## What changed
+
+This is the quiet change for builders who've stepped back: the list of "someday someone should build this" now takes a weekend, or in my case, a few hours in an afternoon.
 
 What tool have you been waiting for someone else to build?
 
