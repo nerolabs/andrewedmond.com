@@ -31,7 +31,7 @@ I don't know how to program a smart TV, and I don't know the languages they use.
 
 Adding a show is one line in a list. Since then we've added Dora, Go Diego Go, a Books tile and a playlist of his favourites. It's used every single day before nap time now.
 
-Want one for your family? I wrote up how I'd do it as a brief you hand to Claude Code: [TV_APP_HANDOFF.md](/tools/tv-app-handoff/). It finds your TV, builds the tiles, and offers the extras ours has, like the weather, the calendar and tonight's dinner. If you build one, tell me what you put on it.
+Want one for your family? I wrote up how I'd do it as a brief you hand to Claude Code: [TV_APP_HANDOFF.md](/tools/tv-app-handoff/). It finds your TV, builds the tiles, gives you five designs to choose from, and offers the extras ours has, like the weather, the calendar and tonight's dinner. If you build one, tell me what you put on it.
 
 ![The TV picker: a row of kids' YouTube tiles, including Favorites, Ms Rachel, Sesame Street, Peppa Pig, Bluey and Queen, and a row of Apple TV movies, including Finding Nemo, Monsters, Inc. and Kung Fu Panda. The Favorites tile has a black focus ring.](/notes/assets/the-wow-addons-i-stopped-waiting-for-tv-picker.jpg "The real picker from our TV. The first row's title normally carries his name.")
 

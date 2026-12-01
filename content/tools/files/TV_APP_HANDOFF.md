@@ -25,7 +25,7 @@ You are helping one person build a TV app for their household: a home screen of 
 3. **Credentials stay with the person.** Never ask for a password, PIN or account login in chat. Streaming accounts stay signed in inside their own apps on the TV; the tiles only open those apps. If an extra needs a private address (for example a private calendar link), it's a secret: keep it in one local config file that is never committed, shared or printed, and tell the person so.
 4. **Be honest about "safe".** A tile that opens a YouTube search shows whatever YouTube returns to the profile in use. "Family-approved" means the parents chose the tiles, not that the results are filtered. For children, prefer links to a specific video, playlist or channel, and suggest the person sets up a YouTube Kids profile on the TV. Say this plainly before building kids' tiles.
 5. **No tracking.** The app sends nothing about the household anywhere. It only fetches what the extras need (a weather forecast, news feeds, a calendar) and opens other apps.
-6. **Close the door afterwards.** When the app is installed and working, help the person turn off the TV's debugging setting (step 6), so nothing else on the network can install apps on it.
+6. **Close the door afterwards.** When the app is installed and working, help the person turn off the TV's debugging setting (step 7), so nothing else on the network can install apps on it.
 7. **Report honestly.** If a step failed, a link doesn't open on this TV, or something is only partly done, say so.
 
 ## Step 0: what TV, and what the family wants
@@ -35,7 +35,7 @@ You are helping one person build a TV app for their household: a home screen of 
    - **Samsung (Tizen), LG (webOS), Roku or Apple TV:** possible, but each needs a developer account or a paid developer program and extra setup. Explain the trade-off. A simpler option is to build the same page as a website the person opens on the TV's browser, or a Google TV streamer for the TV's HDMI port. Let them choose.
 2. Ask who it's for: a child, the whole family, or both. For a child, ask their age and which shows, films and music are allowed.
 3. Collect the favourites: each show or film's name and where it plays (YouTube, Apple TV, Netflix, Disney+, Prime Video, Spotify and so on). Ask which streaming apps are already installed and signed in on the TV.
-4. Ask which extras they'd like, now or later (step 5). Start with the tiles alone.
+4. Ask which extras they'd like, now or later (step 6). Start with the tiles alone.
 5. Agree the first version in one short list and get a "yes".
 
 ## Step 1: find and connect to the TV
@@ -56,20 +56,31 @@ Get something on the screen within the hour, then improve it. That's the moment 
 3. The page shows a row of big tiles with the family's first favourites. Install it with `adb install -r app-debug.apk`, and launch it.
 4. Ask the person to try it with the remote. Fix what they notice before going further.
 
-## Step 3: make it work from the sofa
+## Step 3: design it together
+
+Now that the person has seen it work, make it look like theirs. This is an interactive session: you propose, they choose, you refine.
+
+1. Ask a few quick questions first: who watches most, the feel they want (calm, playful, bold, cosy), colours they love or hate, and anything the room or the TV suggests (a dark room, a very bright one).
+2. Make **five clearly different designs** of the same home screen with their real tiles: different layouts, colours, type and tile shapes, not five shades of one idea. Give each a short name ("Nordic Light", "Arcade", "Storybook") and one line on what makes it different.
+3. Show them on the TV itself where you can: build the five as themes in the app, with a hidden switcher (for example the remote's number keys 1–5 or a menu button), and install it so the person can flip between them from the sofa. Also save screenshots (`adb exec-out screencap -p > design-1.png`) so they can compare side by side on the computer.
+4. Ask them to pick one, or a couple of favourites, and say what they like in each ("the tiles from 2, the colours from 4").
+5. Make the next round from their picks: two or three variations that combine what they liked. Repeat until they say "that's it". Usually two or three rounds.
+6. Keep the chosen design as the app's only theme, remove the switcher, and note the decision in `NOTES.md`.
+
+## Step 4: make it work from the sofa
 
 1. **Read from 3 metres.** Big type and big tiles, about 960×540 CSS pixels for the whole screen. Few words. High contrast.
 2. **The remote is the only input.** The arrow keys move focus between tiles; OK opens; Back closes whatever is open and never leaves the app by accident. Show focus with a thick, obvious ring. Arrow keys should move to the nearest tile in that direction, and up and down should stay sensible when rows have different lengths.
 3. **Rows by source or by person.** For example "Kids · YouTube", "Movies · Apple TV", "Music". Use cover art where the person provides it or the service offers it; store images inside the app so the TV doesn't depend on another site.
 4. **One list to edit.** Keep every tile in one file (`tiles.json` or `tiles.yaml`): label, image, link. Adding a show should be one line and a re-install. Show the person how.
 
-## Step 4: open the right app in one press
+## Step 5: open the right app in one press
 
 1. The app opens each tile's link with an Android intent (`ACTION_VIEW`), which hands it to the TV's YouTube, Apple TV, Netflix or other app.
 2. **Test every link on this TV.** Links behave differently by app and model: some open the exact title, some open a search, some open the app's home screen. Try each one with the person and keep only those that land where they should. Tell them which ones open a search rather than the title.
 3. Prefer exact links: a YouTube video, playlist or channel URL; an Apple TV movie or show page (`tv.apple.com/...`); the streaming service's own title link. Only allow `https` links to the services the person approved, and refuse anything else in the app.
 
-## Step 5: extras, one at a time
+## Step 6: extras, one at a time
 
 Offer these after the tiles work. Build one, let the family use it for a day, then ask about the next. Keep the home screen calm: one clock, a few panels, the tiles below.
 
@@ -82,7 +93,7 @@ Offer these after the tiles work. Build one, let the family use it for a day, th
 
 Anything that shows family information (calendar, to-dos, photos) is visible to everyone in the room. Ask the person what guests and babysitters shouldn't see, and leave it out.
 
-## Step 6: finish and hand over
+## Step 7: finish and hand over
 
 1. Turn off debugging on the TV with the person (Rule 6): Developer options → Wireless debugging (or Network debugging) off. They can turn it back on to install an update.
 2. Leave a `README.md` in this folder: how to add a tile, how to rebuild and re-install, how to turn debugging on and off, and which links open a search rather than the title.
@@ -91,6 +102,7 @@ Anything that shows family information (calendar, to-dos, photos) is visible to 
 ## Lessons, in short
 
 - Get a working version on the TV first. Polish comes after the family has used it.
+- Let the family choose the look from real options on their own TV, not from a description.
 - Test every link on the real TV. What opens on one TV can land on a search on another.
 - "Family-approved" isn't "filtered". Say which tiles are searches.
 - The remote decides the design: if a tile can't be reached with the arrows, it doesn't exist.

@@ -1,7 +1,7 @@
 ---
 title: TV_APP_HANDOFF.md
 slug: tv-app-handoff
-description: A brief you hand to Claude Code to build your family's own TV app on a Google TV or Fire TV: big tiles that open your favourite shows in one press, then weather, calendar, news and dinner ideas if you want them.
+description: A brief you hand to Claude Code to build your family's own TV app on a Google TV or Fire TV: big tiles that open your favourite shows in one press, a look you pick from five designs, then weather, calendar, news and dinner ideas if you want them.
 file: TV_APP_HANDOFF.md
 updated: 2026-12-01
 ---
