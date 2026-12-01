@@ -6,6 +6,7 @@ photo: /notes/assets/the-wow-addons-i-stopped-waiting-for-tv.jpg
 photoAlt: Illustration: a man at his desk with Claude Code on one half of his monitor and a kids' TV picker on the other; through a doorway, a child on the sofa points a remote at the same picker on the living-room TV.
 photoCaption: Image made with ChatGPT.
 tool: tv-app-handoff
+linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7533571604690440192/
 description: Semi-retired, with AI coding tools, I stopped waiting for other people to build what I wanted: a TV app for my four-year-old, and three World of Warcraft addons.
 ---
 
