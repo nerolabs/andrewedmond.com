@@ -89,6 +89,57 @@ Agents may start the workflow. An agent may approve the `everyone` run only when
 
 `content/pages/privacy.md` holds the privacy notice. Its body is Markdown. If the site starts collecting anything new, update it in the same change.
 
+## Publish a podcast episode
+
+Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/podcast/`. The podcast section appears (page, nav link "Podcast", home tile) once the first episode exists. Episodes use the same sign-up box and the same email list as the notes. They aren't in the notes RSS feed and aren't emailed.
+
+1. Put the episode's image in `podcast/assets/`. Use a 16:9 image under 400 KB, such as the YouTube thumbnail. The page shows it until a visitor presses play; nothing loads from YouTube before that.
+2. Add `podcast/_episodes/YYYY-MM-DD-<slug>.md`:
+
+   ```markdown
+   ---
+   title: The episode's title
+   slug: the-episode-slug
+   date: 2026-12-03
+   episode: 1
+   guest: Guest Name
+   guestRole: Optional. One line after the name, e.g. co-founder of Example
+   youtube: https://www.youtube.com/watch?v=XXXXXXXXXXX
+   description: One sentence for the page, the list, search and link previews.
+   photo: /podcast/assets/2026-12-03-the-episode-slug.jpg
+   photoAlt: What the image shows.
+   duration: Optional, e.g. 48:30 or 1:02:15
+   linkedin: Optional. The LinkedIn post's URL, once it exists.
+   shareImage: Optional. A 1200x630 crop in podcast/assets/ for link previews.
+   ---
+
+   ## Summary
+
+   A short summary in Markdown. Required.
+
+   ## Chapters
+
+   - 0:00 Intro
+   - 4:12 The first chapter's title
+
+   ## Links
+
+   - [Their site](https://example.com)
+   - [LinkedIn](https://www.linkedin.com/in/example/)
+
+   ## Shorts
+
+   - [The Short's title](https://www.youtube.com/shorts/XXXXXXXXXXX)
+
+   ## Transcript
+
+   The full transcript as paragraphs, e.g. **Andrew:** text. Use ### headings inside it, never ##.
+   ```
+
+   Only `## Summary` is required. Chapters, Links, Shorts and Transcript appear when present. Chapters must start at 0:00 and run in order; each one starts the video at its time.
+3. `content/pages/podcast.md` holds the `/podcast/` page copy: `intro` (one line under the title) and `description` (search and link previews). It must exist once the first episode does.
+4. Push a branch named `episode/<slug>` (or `copy/<slug>`), open a pull request, and merge after the check passes and Andrew has approved it. Content branches may touch `podcast/_episodes/`, `podcast/assets/` and `content/pages/`.
+
 ## Publish a tool
 
 A tool is something people can download and use, listed at `/tools/`. The download is never gated: the sign-up sits beside it.
