@@ -5,11 +5,12 @@ date: 2026-12-03
 episode: 1
 guest: Dan Landeck
 guestRole: Release manager, ESRB liaison, builder of SafeEats and Sheepdog
-youtube: https://www.youtube.com/watch?v=UZ0xKgZIUfs
+youtube: https://www.youtube.com/watch?v=KzYe9e1PZpQ
+full: https://www.youtube.com/watch?v=UZ0xKgZIUfs
 description: Twenty years shipping games at PopCap and Xbox, and what Dan built on his own this year with Claude Code.
 photo: /podcast/assets/2026-12-03-dan-landeck.jpg
 photoAlt: Dan Landeck and Andrew Edmond in conversation on Lab Notes
-duration: "30:48"
+duration: "10:10"
 ---
 
 ## Summary
@@ -19,6 +20,8 @@ Dan Landeck and I worked together at PopCap Games, back when Peggle, Bejeweled a
 This year he started building on his own. With Claude Code he made SafeEats, which gathers restaurant health inspections into one free site, and Sheepdog, a Chrome extension that warns you before a scam link. He started Sheepdog for his mom.
 
 We talk about trust as a way to make games, the scripts he wrote to survive 200 support emails a day, one word that changed a rating, a copycat site that appeared the day after his newspaper story, and what it feels like to be rejected by a reviewer after 14 years of being one.
+
+This is the 10-minute cut. [Watch the full 31-minute conversation on YouTube](https://www.youtube.com/watch?v=UZ0xKgZIUfs).
 
 ## Chapters
 
