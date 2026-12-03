@@ -31,6 +31,8 @@ Google Drive became 647 files sorted, and 33 forgotten "anyone with the link" sh
 
 Gmail went from 131,716 messages to about 43,000, with more than 88,000 stale, old, or junk emails deleted. Inside the backup were 1,829 chat logs from 2007 to 2013 I'd forgotten existed!
 
+*[Get next Tuesday's note by email ↓](#signup-email)*
+
 With my Photos, 106,678 items became about 40,600. The old library had been imported three times, and some 2012 videos existed in five copies of up to 4 GB each.
 
 Now every file sits in one catalog. Search finds any of them by name, and reads inside my personal papers, scans included, in English and Spanish. A search takes under a tenth of a second.

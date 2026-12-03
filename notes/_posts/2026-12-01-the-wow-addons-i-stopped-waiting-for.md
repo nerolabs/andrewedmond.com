@@ -24,6 +24,8 @@ Adding a show is one line in a list. Since then we've added Dora, Go Diego Go, a
 
 Want one for your family? I wrote up how I'd do it as a brief you hand to Claude Code: [TV_APP_HANDOFF.md](/tools/tv-app-handoff/). It finds your TV, builds the tiles, gives you five designs to choose from, and offers the extras ours has, like the weather, the calendar and tonight's dinner. If you build one, tell me what you put on it.
 
+*[Get next Tuesday's note by email ↓](#signup-email)*
+
 ## Three World of Warcraft addons
 
 For 22 years I played World of Warcraft as a semi-casual player and waited for someone to build the addons I wanted. Three are now public, each translated into at least 10 languages:
