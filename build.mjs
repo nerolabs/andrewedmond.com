@@ -226,8 +226,8 @@ function loadPage(name, required) {
   for (const k of unknown) fail(where, `unknown slot "${k}" (check the spelling)`);
   return page;
 }
-// home: heading = the sign-up box title (falls back to the button text); next = a teaser line above the box on note pages.
-const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading", "next"] };
+// home: heading = the sign-up box title (falls back to the button text).
+const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading"] };
 
 // Studio brands: one Markdown list item per brand, "- [Name](https://url): one line".
 function parseBrands(body, where) {
@@ -736,11 +736,9 @@ ${p.html}
 </main>` + FOOT;
 }
 
-// On a note page the sign-up comes first, straight after the note, with the optional "next" teaser above it
-// (outside the consent wording). The download card and the LinkedIn button follow.
+// On a note page the sign-up comes first, straight after the note. The download card and the LinkedIn button follow.
 const noteSignup = () => `
-    <div class="note-signup">${HOME.meta.next ? `
-      <p class="next-up">${inline(HOME.meta.next)}</p>` : ""}
+    <div class="note-signup">
       ${signup()}
     </div>`;
 
