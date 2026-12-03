@@ -247,7 +247,9 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // tool: a tool's slug from content/tools/; the note then ends with its download beside the sign-up.
 // photoCaption: a short line under the photo, e.g. to say an image is AI-made.
 // shareImage: a 1200x630 crop for link previews (LinkedIn, X); without it, previews use the photo.
-const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage"];
+// podcast: an episode's slug, on a note that announces that episode. The home page then shows the latest other note
+// beside the episode, not the same story twice.
+const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast"];
 
 function loadNotes(dir) {
   const abs = join(ROOT, dir);
@@ -1131,6 +1133,9 @@ function build() {
     if (!n.tool) fail(`notes/_posts/${n.file}`, `tool "${n.meta.tool}" isn't in content/tools/`);
   }
   const episodes = loadEpisodes("podcast/_episodes");
+  for (const n of notes) {
+    if (n.meta.podcast && !episodes.some((e) => e.meta.slug === n.meta.podcast)) fail(`notes/_posts/${n.file}`, `podcast "${n.meta.podcast}" isn't an episode slug in podcast/_episodes/`);
+  }
   // The podcast section exists once it has an episode: until then, no /podcast/ page and no nav link.
   const PODCAST = episodes.length ? loadPage("podcast", ["intro", "description"]) : null;
   if (episodes.length) NAV = [["/notes/", "Notes"], ["/podcast/", "Podcast"], ...NAV.slice(1)];
@@ -1196,7 +1201,7 @@ function build() {
   </section>
   <section class="wrap latest" aria-labelledby="latest-h">
     <div class="shelf"><h2 id="latest-h" class="tape">${episodes.length ? "Latest" : "Latest notes"}</h2></div>
-    ${latestNotes(notes.slice(0, 2), episodes[0])}
+    ${latestNotes(episodes.length ? notes.filter((n) => n.meta.podcast !== episodes[0].meta.slug).slice(0, 1) : notes.slice(0, 2), episodes[0])}
   </section>
   <section class="wrap studio" aria-labelledby="studio-h">
     ${pegboard(brands, STUDIO.meta.intro)}
