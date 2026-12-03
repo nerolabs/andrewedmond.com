@@ -23,16 +23,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      # MFL Marketing publishes through note/* and copy/* branches. Those may
+      # MFL Marketing publishes through note/*, copy/* and episode/* branches. Those may
       # only touch content; layout, CSS and the build stay with the build.
       - name: Content branches touch only content paths
-        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'note/') || startsWith(github.head_ref, 'copy/'))
+        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'note/') || startsWith(github.head_ref, 'copy/') || startsWith(github.head_ref, 'episode/'))
         env:
           BASE: ${{ github.base_ref }}
         run: |
-          outside=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '^(notes/_posts/|notes/assets/|content/pages/|content/tools/)' || true)
+          outside=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '^(notes/_posts/|notes/assets/|podcast/_episodes/|podcast/assets/|content/pages/|content/tools/)' || true)
           if [ -n "$outside" ]; then
-            echo "This content branch changes files outside notes/_posts/, notes/assets/, content/pages/ and content/tools/:"
+            echo "This content branch changes files outside notes/_posts/, notes/assets/, podcast/_episodes/, podcast/assets/, content/pages/ and content/tools/:"
             echo "$outside"
             exit 1
           fi

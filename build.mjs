@@ -65,7 +65,7 @@ const OLD_HOME_ANCHORS = {
   contact: "/work-with-me/",
 };
 // Files and folders copied into _site as they are.
-const STATIC = ["favicon.svg", "apple-touch-icon.png", "og.png", "assets", "notes/assets"];
+const STATIC = ["favicon.svg", "apple-touch-icon.png", "og.png", "assets", "notes/assets", "podcast/assets"];
 
 /* ------------------------------------------------------------ check report */
 const errors = [];
@@ -280,6 +280,108 @@ function loadNotes(dir) {
 
 const postUrl = (p) => `/notes/${p.meta.slug}/`;
 
+/* ------------------------------------------------------------ podcast
+   One file per episode: podcast/_episodes/YYYY-MM-DD-<slug>.md. Front matter holds the slots; the body holds
+   "## Summary", "## Chapters", "## Links", "## Shorts" and "## Transcript". Images live in podcast/assets/. */
+const EP_REQUIRED = ["title", "slug", "date", "episode", "guest", "youtube", "description", "photo", "photoAlt"];
+// guestRole: one line after the guest's name. duration: h:mm:ss or m:ss. linkedin: the post's URL.
+// shareImage: a 1200x630 crop for link previews; without it, previews use the photo.
+const EP_OPTIONAL = ["guestRole", "duration", "linkedin", "shareImage"];
+const EP_SECTIONS = ["Summary", "Chapters", "Links", "Shorts", "Transcript"];
+const EP_SECTIONS_REQUIRED = ["Summary"];
+const TIME = /^(?:\d+:)?\d{1,2}:\d{2}$/;
+const toSeconds = (t) => t.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
+const isoDuration = (t) => {
+  const n = toSeconds(t);
+  return `PT${Math.floor(n / 3600) ? `${Math.floor(n / 3600)}H` : ""}${Math.floor((n % 3600) / 60)}M${n % 60}S`;
+};
+// The YouTube video ID, from a bare ID or any watch, youtu.be, embed or live URL.
+function youtubeId(v) {
+  if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  const m = String(v).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/);
+  return m ? m[1] : "";
+}
+
+function loadEpisodes(dir) {
+  const abs = join(ROOT, dir);
+  if (!existsSync(abs)) return [];
+  const eps = [];
+  const slugs = new Set();
+  const numbers = new Set();
+  for (const file of readdirSync(abs).filter((f) => f.endsWith(".md")).sort()) {
+    const where = `${dir}/${file}`;
+    const { meta, body } = parseFrontMatter(readFileSync(join(abs, file), "utf8"), where);
+    for (const k of EP_REQUIRED) if (!meta[k]) fail(where, `front matter needs "${k}"`);
+    for (const k of Object.keys(meta)) if (![...EP_REQUIRED, ...EP_OPTIONAL].includes(k)) fail(where, `unknown front-matter field "${k}" (check the spelling)`);
+    if (meta.slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug)) fail(where, `slug "${meta.slug}" must be lowercase words joined by hyphens`);
+    if (meta.slug && slugs.has(meta.slug)) fail(where, `slug "${meta.slug}" is already used`);
+    slugs.add(meta.slug);
+    if (meta.date && (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || isNaN(new Date(meta.date)))) fail(where, `date "${meta.date}" must be YYYY-MM-DD`);
+    if (meta.date && meta.slug && file !== `${meta.date}-${meta.slug}.md`) fail(where, `file name must be ${meta.date}-${meta.slug}.md`);
+    if (meta.episode && !/^[1-9]\d*$/.test(meta.episode)) fail(where, `episode must be a whole number such as 1`);
+    if (meta.episode && numbers.has(meta.episode)) fail(where, `episode ${meta.episode} is already used`);
+    numbers.add(meta.episode);
+    const youtube = meta.youtube ? youtubeId(meta.youtube) : "";
+    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID or its https://www.youtube.com/watch?v=... URL`);
+    if (meta.duration && !TIME.test(meta.duration)) fail(where, `duration must look like 1:02:15 or 48:30`);
+    if (meta.linkedin && !/^https:\/\/(www\.)?linkedin\.com\/\S+$/.test(meta.linkedin)) fail(where, `linkedin must be a https://www.linkedin.com/... URL`);
+    if (meta.photo) {
+      if (!/^\/podcast\/assets\/[^/]+\.(jpe?g|png|webp)$/i.test(meta.photo)) fail(where, `photo must be /podcast/assets/<file>.jpg (or .png, .webp)`);
+      else if (!existsSync(join(ROOT, meta.photo))) fail(where, `photo ${meta.photo} doesn't exist`);
+      else if (statSync(join(ROOT, meta.photo)).size > 600 * 1024) warn(where, `photo ${meta.photo} is over 600 KB; aim for under 400 KB`);
+    }
+    if (meta.shareImage && (!/^\/podcast\/assets\/[^/]+\.(jpe?g|png)$/i.test(meta.shareImage) || !existsSync(join(ROOT, meta.shareImage)))) fail(where, `shareImage must be an existing /podcast/assets/<file>.jpg`);
+
+    // The body: "## <Section>" blocks. Use ### or lower inside a section (e.g. in the transcript).
+    const sec = {};
+    let cur = null;
+    for (const line of body.replace(/\r\n/g, "\n").split("\n")) {
+      const h = line.match(/^##\s+(.+?)\s*$/);
+      if (h) {
+        cur = h[1];
+        if (!EP_SECTIONS.includes(cur)) fail(where, `unknown section "## ${cur}" (use ${EP_SECTIONS.map((x) => `## ${x}`).join(", ")})`);
+        if (sec[cur] !== undefined) fail(where, `section "## ${cur}" appears twice`);
+        sec[cur] = "";
+        continue;
+      }
+      if (cur) sec[cur] += line + "\n";
+      else if (line.trim()) fail(where, `text before the first "## " section: ${line.slice(0, 60)}`);
+    }
+    for (const k of EP_SECTIONS_REQUIRED) if (!sec[k]?.trim()) fail(where, `body needs a "## ${k}" section`);
+    if (/^\s*</m.test(body)) warn(where, "raw HTML in the body; ask the build before using it");
+
+    // Chapters: one per line, "- 12:34 Title", in order, starting at 0:00 (YouTube's rule too).
+    const chapters = [];
+    for (const line of (sec.Chapters || "").split("\n")) {
+      if (!line.trim()) continue;
+      const m = line.match(/^\s*(?:[-*]\s+)?((?:\d+:)?\d{1,2}:\d{2})\s+(?:[-–—]\s+)?(.+?)\s*$/);
+      if (!m) { fail(where, `chapter lines must look like "- 12:34 Title": ${line.trim()}`); continue; }
+      chapters.push({ label: m[1], t: toSeconds(m[1]), title: m[2] });
+    }
+    if (chapters.length && chapters[0].t !== 0) fail(where, `the first chapter must start at 0:00`);
+    for (let i = 1; i < chapters.length; i++) if (chapters[i].t <= chapters[i - 1].t) fail(where, `chapter ${chapters[i].label} is out of order`);
+
+    // Shorts: list items linking to youtube.com/shorts/<id>.
+    for (const line of (sec.Shorts || "").split("\n")) {
+      if (!line.trim()) continue;
+      if (!/^\s*[-*]\s+\[[^\]]+\]\(https:\/\/(www\.)?youtube\.com\/shorts\/[A-Za-z0-9_-]{11}\)\s*$/.test(line)) fail(where, `Shorts lines must look like "- [Title](https://www.youtube.com/shorts/<id>)": ${line.trim()}`);
+    }
+    // Links: the guest's own, https only.
+    for (const [, href] of (sec.Links || "").matchAll(/\]\(([^)\s]+)\)/g)) if (!/^https:\/\//.test(href)) fail(where, `links must be https:// URLs: ${href}`);
+
+    eps.push({
+      file, meta, youtube, chapters,
+      summary: renderMarkdown(sec.Summary || ""),
+      links: sec.Links?.trim() ? renderMarkdown(sec.Links) : "",
+      shorts: sec.Shorts?.trim() ? renderMarkdown(sec.Shorts) : "",
+      transcript: renderMarkdown(sec.Transcript || ""),
+    });
+  }
+  return eps.sort((a, b) => (a.meta.date < b.meta.date ? 1 : a.meta.date > b.meta.date ? -1 : 0));
+}
+const epUrl = (e) => `/podcast/${e.meta.slug}/`;
+const ytWatch = (id, t = 0) => `https://www.youtube.com/watch?v=${id}${t ? `&t=${t}s` : ""}`;
+
 // Tools: things people can download and use. content/tools/<slug>.md describes one; its file sits in content/tools/files/.
 const TOOL_REQUIRED = ["title", "slug", "description", "file", "updated"];
 function loadTools(dir) {
@@ -312,7 +414,8 @@ const kb = (n) => `${Math.max(1, Math.round(n / 1024))} KB`;
 const fileTitle = (s) => esc(s).replace(/_/g, "_<wbr>");
 
 /* ------------------------------------------------------------- page chrome */
-const NAV = [
+// With podcast episodes, "Lab Notes" splits into Notes and Podcast (set in build()).
+let NAV = [
   ["/notes/", "Lab Notes"],
   ["/tools/", "Tools"],
   ["/studio/", "Studio"],
@@ -742,6 +845,116 @@ const noteSignup = () => `
       ${signup()}
     </div>`;
 
+/* ---- podcast pages ---- */
+// The video waits behind the episode photo: nothing loads from YouTube until the visitor presses play. Chapter
+// links start it at their time; without JavaScript, both open the video on YouTube.
+const VIDEO_SCRIPT = `<script>
+  (function(){
+    var box = document.querySelector('.video[data-yt]'); if (!box) return;
+    var id = box.getAttribute('data-yt'), title = box.getAttribute('data-title');
+    function play(t){
+      var f = box.querySelector('iframe');
+      if (!f) {
+        f = document.createElement('iframe');
+        f.title = title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        box.innerHTML = ''; box.appendChild(f); box.classList.add('is-playing');
+      }
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0' + (t ? '&start=' + t : '');
+      if (window.posthog && posthog.capture) posthog.capture('podcast_play', {page: location.pathname, start: t || 0});
+    }
+    box.addEventListener('click', function(e){ if (e.target.closest('.video-play')) { e.preventDefault(); play(0); } });
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[data-t]'); if (!a) return;
+      e.preventDefault(); play(+a.getAttribute('data-t')); box.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  })();
+</script>`;
+
+function episodePage(e, list) {
+  const i = list.indexOf(e);
+  const older = list[i + 1];
+  const newer = list[i - 1];
+  const nav = [
+    older ? `<a class="prevnext-item" href="${epUrl(older)}"><span class="tape">← Earlier</span><span class="prevnext-title">${esc(older.meta.title)}</span></a>` : "",
+    newer ? `<a class="prevnext-item next" href="${epUrl(newer)}"><span class="tape">Next →</span><span class="prevnext-title">${esc(newer.meta.title)}</span></a>` : "",
+  ].join("\n      ");
+  const [w, h] = photoSize(e.meta.photo);
+  const ends = e.chapters.map((c, k) => e.chapters[k + 1]?.t ?? (e.meta.duration ? toSeconds(e.meta.duration) : undefined));
+  const video = {
+    "@type": "VideoObject",
+    name: e.meta.title,
+    description: e.meta.description,
+    thumbnailUrl: absUrl(e.meta.photo),
+    uploadDate: e.meta.date,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${e.youtube}`,
+    url: SITE + epUrl(e),
+    ...(e.meta.duration ? { duration: isoDuration(e.meta.duration) } : {}),
+    author: { "@id": PERSON["@id"] },
+    ...(e.chapters.length ? { hasPart: e.chapters.map((c, k) => ({
+      "@type": "Clip", name: c.title, startOffset: c.t, ...(ends[k] !== undefined ? { endOffset: ends[k] } : {}), url: ytWatch(e.youtube, c.t),
+    })) } : {}),
+  };
+  return HEAD({
+    title: `${e.meta.title} — Lab Notes Podcast — ${AUTHOR}`,
+    desc: e.meta.description,
+    path: epUrl(e),
+    og: { type: "article", title: e.meta.title, image: e.meta.shareImage || e.meta.photo, imageAlt: e.meta.photoAlt, published: e.meta.date },
+    current: "/podcast/",
+    extraHead: ldJson(video),
+  }) + `
+<main id="main">
+  <article class="wrap reading episode">
+    <header class="note-head">
+      <p class="back"><a href="/podcast/">← All episodes</a></p>
+      <p class="note-date"><span class="tape">Episode ${esc(e.meta.episode)}</span> ${dateTag(e)}${e.meta.duration ? ` · ${esc(e.meta.duration)}` : ""}</p>
+      <h1>${esc(e.meta.title)}</h1>
+      <p class="guest">With <strong>${esc(e.meta.guest)}</strong>${e.meta.guestRole ? `, ${inline(e.meta.guestRole)}` : ""}</p>
+      <p class="dek">${inline(e.meta.description)}</p>
+    </header>
+    <div class="video" data-yt="${escAttr(e.youtube)}" data-title="${escAttr(e.meta.title)}">
+      <a class="video-play" href="${ytWatch(e.youtube)}" aria-label="Play the episode: ${escAttr(e.meta.title)}"><img src="${escAttr(e.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(e.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
+    </div>
+    <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>
+    <div class="prose">
+      <h2>In this episode</h2>
+${e.summary}${e.chapters.length ? `
+      <h2>Chapters</h2>
+      <ol class="chapters">${e.chapters.map((c) => `
+        <li><a href="${ytWatch(e.youtube, c.t)}" data-t="${c.t}"><span class="ts">${esc(c.label)}</span> ${inline(c.title)}</a></li>`).join("")}
+      </ol>` : ""}${e.links ? `
+      <h2>Find ${esc(e.meta.guest)}</h2>
+${e.links}` : ""}${e.shorts ? `
+      <h2>Shorts</h2>
+${e.shorts}` : ""}${e.transcript ? `
+      <h2 id="transcript">Transcript</h2>
+      <details class="transcript">
+        <summary>Read the full transcript</summary>
+${e.transcript}
+      </details>` : ""}
+    </div>
+    ${noteSignup()}
+    ${e.meta.linkedin ? `<p class="li-comment"><a class="btn" href="${escAttr(e.meta.linkedin)}">Comment on LinkedIn →</a></p>` : ""}
+    ${older || newer ? `<nav class="prevnext" aria-label="More episodes">
+      ${nav}
+    </nav>` : ""}
+  </article>
+</main>` + FOOT.replace("</body>", `${VIDEO_SCRIPT}\n</body>`);
+}
+
+function episodeList(list) {
+  return list.map((e) => `
+    <li class="log-item">
+      <a class="log-thumb" href="${epUrl(e)}" tabindex="-1" aria-hidden="true">${print(e, " print--thumb")}</a>
+      <div>
+        <p class="note-date"><span class="tape">Episode ${esc(e.meta.episode)}</span> ${dateTag(e)}</p>
+        <h2><a href="${epUrl(e)}">${esc(e.meta.title)}</a></h2>
+        <p class="log-desc">With ${esc(e.meta.guest)}. ${inline(e.meta.description)}</p>
+        <a class="plain" href="${epUrl(e)}">Watch the episode →</a>
+      </div>
+    </li>`).join("");
+}
+
 // A tool's download card. On a tool page it sits beside the sign-up, never gating the download.
 function toolCard(t, { about = true, headingTag = "h2" } = {}) {
   return `
@@ -829,19 +1042,24 @@ function pegboard(brands, intro, headingTag = "h2") {
     </div>`;
 }
 
-// The home page's newest notes, side by side, then one big way into the archive.
-function latestNotes(list) {
-  const cards = list.map((p) => `
+// The home page's newest notes, side by side, then one big way into the archive. With podcast episodes,
+// the newest note sits beside the newest episode, and each has its own way in.
+const homeCard = (item, url, tag) => `
       <article class="note-card">
-        <a class="note-print" href="${postUrl(p)}" tabindex="-1" aria-hidden="true">${print(p)}</a>
-        <p class="note-date">${dateTag(p)}</p>
-        <h3><a href="${postUrl(p)}">${esc(p.meta.title)}</a></h3>
-        <p class="note-desc">${esc(p.meta.description)}</p>
-      </article>`).join("");
+        <a class="note-print" href="${url}" tabindex="-1" aria-hidden="true">${print(item)}</a>
+        <p class="note-date">${tag}${dateTag(item)}</p>
+        <h3><a href="${url}">${esc(item.meta.title)}</a></h3>
+        <p class="note-desc">${esc(item.meta.description)}</p>
+      </article>`;
+function latestNotes(list, episode) {
+  const cards = episode
+    ? homeCard(list[0], postUrl(list[0]), `<span class="tape">Lab Note</span> `) +
+      homeCard(episode, epUrl(episode), `<span class="tape">Podcast · Episode ${esc(episode.meta.episode)}</span> `)
+    : list.map((p) => homeCard(p, postUrl(p), "")).join("");
   return `
     <div class="note-cards">${cards}
     </div>
-    <p class="see-all"><a class="btn btn--big" href="/notes/">See all Lab Notes →</a></p>`;
+    <p class="see-all"><a class="btn btn--big" href="/notes/">See all Lab Notes →</a>${episode ? ` <a class="btn btn--big" href="/podcast/">See all episodes →</a>` : ""}</p>`;
 }
 
 // Inner pages open with a label-tape title on a shelf.
@@ -908,12 +1126,34 @@ function build() {
     n.tool = tools.find((t) => t.meta.slug === n.meta.tool);
     if (!n.tool) fail(`notes/_posts/${n.file}`, `tool "${n.meta.tool}" isn't in content/tools/`);
   }
+  const episodes = loadEpisodes("podcast/_episodes");
+  // The podcast section exists once it has an episode: until then, no /podcast/ page and no nav link.
+  const PODCAST = episodes.length ? loadPage("podcast", ["intro", "description"]) : null;
+  if (episodes.length) NAV = [["/notes/", "Notes"], ["/podcast/", "Podcast"], ...NAV.slice(1)];
   FOOT = FOOT_HTML();
 
   if (errors.length) return report(); // don't render half-valid content
 
   /* ---- articles ---- */
   for (const p of notes) write(`notes/${p.meta.slug}/index.html`, notePage(p, notes));
+
+  /* ---- podcast ---- */
+  for (const e of episodes) write(`podcast/${e.meta.slug}/index.html`, episodePage(e, episodes));
+  if (episodes.length) write("podcast/index.html", HEAD({
+    title: `Podcast — Lab Notes — ${AUTHOR}`,
+    desc: PODCAST.meta.description,
+    path: "/podcast/",
+    current: "/podcast/",
+  }) + `
+<main id="main">
+  <section class="wrap page" aria-labelledby="podcast-h">
+    ${shelfTitle("Podcast", "podcast-h")}
+    <p class="page-intro">${inline(PODCAST.meta.intro)}</p>
+    <ul class="log">${episodeList(episodes)}
+    </ul>
+    ${signup()}
+  </section>
+</main>` + FOOT);
 
   /* ---- tools ---- */
   for (const t of tools) {
@@ -951,8 +1191,8 @@ function build() {
     ${signup()}
   </section>
   <section class="wrap latest" aria-labelledby="latest-h">
-    <div class="shelf"><h2 id="latest-h" class="tape">Latest notes</h2></div>
-    ${latestNotes(notes.slice(0, 2))}
+    <div class="shelf"><h2 id="latest-h" class="tape">${episodes.length ? "Latest" : "Latest notes"}</h2></div>
+    ${latestNotes(notes.slice(0, 2), episodes[0])}
   </section>
   <section class="wrap studio" aria-labelledby="studio-h">
     ${pegboard(brands, STUDIO.meta.intro)}
@@ -1122,7 +1362,11 @@ Lab Notes: a weekly note about what Andrew built, what broke, and what it taught
 
 ${notes.map((n) => `- [${n.meta.title}](${SITE}${postUrl(n)}) (${n.meta.date}): ${n.meta.description}`).join("\n")}
 
-## Tools
+${episodes.length ? `## Podcast
+
+${episodes.map((e) => `- [Episode ${e.meta.episode}: ${e.meta.title}](${SITE}${epUrl(e)}) (${e.meta.date}), with ${e.meta.guest}: ${e.meta.description}`).join("\n")}
+
+` : ""}## Tools
 
 ${tools.map((t) => `- [${t.meta.title}](${SITE}${toolUrl(t)}): ${t.meta.description} Raw file: ${SITE}${toolFileUrl(t)}`).join("\n")}
 
@@ -1138,10 +1382,13 @@ ${tools.map((t) => `- [${t.meta.title}](${SITE}${toolUrl(t)}): ${t.meta.descript
   // <lastmod> only where the content carries a real date; a guessed date is worse than none.
   const newestNote = notes[0]?.meta.date;
   const newestTool = tools[0]?.meta.updated;
+  const newestEp = episodes[0]?.meta.date;
+  const newest = [newestNote, newestEp].filter(Boolean).sort().pop();
   const pages = [
-    ["/", newestNote], ["/notes/", newestNote], ["/tools/", newestTool],
+    ["/", newest], ["/notes/", newestNote], ...(episodes.length ? [["/podcast/", newestEp]] : []), ["/tools/", newestTool],
     ["/studio/"], ["/work-with-me/"], ["/privacy/"],
     ...notes.map((n) => [postUrl(n), n.meta.date]),
+    ...episodes.map((e) => [epUrl(e), e.meta.date]),
     ...tools.map((t) => [toolUrl(t), t.meta.updated]),
   ];
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
