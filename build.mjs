@@ -286,7 +286,9 @@ const postUrl = (p) => `/notes/${p.meta.slug}/`;
 const EP_REQUIRED = ["title", "slug", "date", "episode", "guest", "youtube", "description", "photo", "photoAlt"];
 // guestRole: one line after the guest's name. duration: h:mm:ss or m:ss. linkedin: the post's URL.
 // shareImage: a 1200x630 crop for link previews; without it, previews use the photo.
-const EP_OPTIONAL = ["guestRole", "duration", "linkedin", "shareImage"];
+// full: the full episode's YouTube ID or URL, when the page plays a shorter cut. Chapters and the transcript then
+// belong to the full episode: chapter links open it on YouTube at their time.
+const EP_OPTIONAL = ["guestRole", "duration", "linkedin", "shareImage", "full"];
 const EP_SECTIONS = ["Summary", "Chapters", "Links", "Shorts", "Transcript"];
 const EP_SECTIONS_REQUIRED = ["Summary"];
 const TIME = /^(?:\d+:)?\d{1,2}:\d{2}$/;
@@ -323,6 +325,8 @@ function loadEpisodes(dir) {
     numbers.add(meta.episode);
     const youtube = meta.youtube ? youtubeId(meta.youtube) : "";
     if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID or its https://www.youtube.com/watch?v=... URL`);
+    const full = meta.full ? youtubeId(meta.full) : "";
+    if (meta.full && !full) fail(where, `full must be the full episode's YouTube ID or its https://www.youtube.com/watch?v=... URL`);
     if (meta.duration && !TIME.test(meta.duration)) fail(where, `duration must look like 1:02:15 or 48:30`);
     if (meta.linkedin && !/^https:\/\/(www\.)?linkedin\.com\/\S+$/.test(meta.linkedin)) fail(where, `linkedin must be a https://www.linkedin.com/... URL`);
     if (meta.photo) {
@@ -370,7 +374,7 @@ function loadEpisodes(dir) {
     for (const [, href] of (sec.Links || "").matchAll(/\]\(([^)\s]+)\)/g)) if (!/^https:\/\//.test(href)) fail(where, `links must be https:// URLs: ${href}`);
 
     eps.push({
-      file, meta, youtube, chapters,
+      file, meta, youtube, full, chapters,
       summary: renderMarkdown(sec.Summary || ""),
       links: sec.Links?.trim() ? renderMarkdown(sec.Links) : "",
       shorts: sec.Shorts?.trim() ? renderMarkdown(sec.Shorts) : "",
@@ -891,7 +895,7 @@ function episodePage(e, list) {
     url: SITE + epUrl(e),
     ...(e.meta.duration ? { duration: isoDuration(e.meta.duration) } : {}),
     author: { "@id": PERSON["@id"] },
-    ...(e.chapters.length ? { hasPart: e.chapters.map((c, k) => ({
+    ...(e.chapters.length && !e.full ? { hasPart: e.chapters.map((c, k) => ({
       "@type": "Clip", name: c.title, startOffset: c.t, ...(ends[k] !== undefined ? { endOffset: ends[k] } : {}), url: ytWatch(e.youtube, c.t),
     })) } : {}),
   };
@@ -919,15 +923,15 @@ function episodePage(e, list) {
     <div class="prose">
       <h2>In this episode</h2>
 ${e.summary}${e.chapters.length ? `
-      <h2>Chapters</h2>
+      <h2>${e.full ? "Chapters of the full episode" : "Chapters"}</h2>
       <ol class="chapters">${e.chapters.map((c) => `
-        <li><a href="${ytWatch(e.youtube, c.t)}" data-t="${c.t}"><span class="ts">${esc(c.label)}</span> ${inline(c.title)}</a></li>`).join("")}
+        <li><a href="${ytWatch(e.full || e.youtube, c.t)}"${e.full ? "" : ` data-t="${c.t}"`}><span class="ts">${esc(c.label)}</span> ${inline(c.title)}</a></li>`).join("")}
       </ol>` : ""}${e.links ? `
       <h2>Find ${esc(e.meta.guest)}</h2>
 ${e.links}` : ""}${e.shorts ? `
       <h2>Shorts</h2>
 ${e.shorts}` : ""}${e.transcript ? `
-      <h2 id="transcript">Transcript</h2>
+      <h2 id="transcript">${e.full ? "Transcript of the full episode" : "Transcript"}</h2>
       <details class="transcript">
         <summary>Read the full transcript</summary>
 ${e.transcript}

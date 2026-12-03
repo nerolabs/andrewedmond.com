@@ -111,6 +111,7 @@ Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/
    duration: Optional, e.g. 48:30 or 1:02:15
    linkedin: Optional. The LinkedIn post's URL, once it exists.
    shareImage: Optional. A 1200x630 crop in podcast/assets/ for link previews.
+   full: Optional. The full episode's YouTube URL, when `youtube` is a shorter cut.
    ---
 
    ## Summary
@@ -136,7 +137,7 @@ Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/
    The full transcript as paragraphs, e.g. **Andrew:** text. Use ### headings inside it, never ##.
    ```
 
-   Only `## Summary` is required. Chapters, Links, Shorts and Transcript appear when present. Chapters must start at 0:00 and run in order; each one starts the video at its time.
+   Only `## Summary` is required. Chapters, Links, Shorts and Transcript appear when present. Chapters must start at 0:00 and run in order; each one starts the video at its time. With `full`, the page plays the shorter cut, and chapters and the transcript belong to the full episode: chapter links open it on YouTube at their time. Say so in the Summary, with a link to the full episode.
 3. `content/pages/podcast.md` holds the `/podcast/` page copy: `intro` (one line under the title) and `description` (search and link previews). It must exist once the first episode does.
 4. Push a branch named `episode/<slug>` (or `copy/<slug>`), open a pull request, and merge after the check passes and Andrew has approved it. Content branches may touch `podcast/_episodes/`, `podcast/assets/` and `content/pages/`.
 
