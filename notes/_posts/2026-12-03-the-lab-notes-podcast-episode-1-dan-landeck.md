@@ -4,6 +4,7 @@ slug: the-lab-notes-podcast-episode-1-dan-landeck
 date: 2026-12-03
 photo: /notes/assets/the-lab-notes-podcast-episode-1-dan-landeck.jpg
 photoAlt: Dan Landeck and Andrew Edmond in conversation on Lab Notes
+podcast: dan-landeck
 description: Lab Notes now has a podcast, conversations with builders. The first is Dan Landeck, who shipped Plants vs. Zombies and now builds his own apps.
 ---
 
