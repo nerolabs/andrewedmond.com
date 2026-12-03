@@ -69,7 +69,7 @@ Page copy lives in named slots in each file's front matter, one line per slot. E
 
 | File | Slots |
 |---|---|
-| `home.md` | `kicker` (under the name, every page) · `intro` (the lede) · `signup` (the sign-up line, also the notes page intro and RSS description) · `button` (sign-up button) · `description` (search and link previews) |
+| `home.md` | `kicker` (under the name, every page) · `intro` (the lede) · `signup` (the sign-up line, also the notes page intro and RSS description) · `button` (sign-up button) · `heading` (optional: the sign-up box title; without it the box uses `button`) · `description` (search and link previews) |
 | `work-with-me.md` | `diligenceTitle` · `diligence` · `diligenceCta` (link text to Borehole) · `advisoryTitle` · `advisory` · `email` · `description` |
 | `studio.md` | `intro` (optional) · `description`. The brands go in the body, one per line: `- [Name](https://url): One line.` The home page shows the same list |
 
