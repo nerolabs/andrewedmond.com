@@ -268,3 +268,9 @@ html[data-labnotes="pending"] .order-pending,html[data-labnotes="subscribed"] .o
   .reading .prose{ margin-left:calc(-1 * clamp(16px,4vw,48px) + 6px); margin-right:calc(-1 * clamp(16px,4vw,48px) + 6px); }
 }
 @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+
+/* Note pages: sign-up first, with an optional "next" teaser above it; the download card follows on its own. */
+.note-signup{ margin-top:clamp(48px,6vw,72px); max-width:760px; }
+.note-signup .order,.reading .note-signup .order{ margin-top:14px; }
+.next-up{ font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:.04em; font-size:clamp(20px,2.4vw,24px); line-height:1.15; margin:0 0 10px; }
+.kit--solo{ display:block; max-width:760px; }

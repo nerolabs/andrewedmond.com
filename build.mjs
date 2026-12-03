@@ -226,7 +226,8 @@ function loadPage(name, required) {
   for (const k of unknown) fail(where, `unknown slot "${k}" (check the spelling)`);
   return page;
 }
-const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [] };
+// home: heading = the sign-up box title (falls back to the button text); next = a teaser line above the box on note pages.
+const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading", "next"] };
 
 // Studio brands: one Markdown list item per brand, "- [Name](https://url): one line".
 function parseBrands(body, where) {
@@ -547,7 +548,7 @@ function signup() {
     <section class="order" aria-label="Lab Notes by email">
       <span class="clip" aria-hidden="true"></span>
       <div class="order-new">
-        <h2>${esc(HOME.meta.button)}</h2>
+        <h2>${esc(HOME.meta.heading || HOME.meta.button)}</h2>
         <p>${inline(HOME.meta.signup)}</p>
         <form class="signup-form" action="/api/subscribe" method="post" novalidate>
           <label for="signup-email">Email address</label>
@@ -724,8 +725,10 @@ function notePage(p, list) {
     <div class="prose">
 ${p.html}
     </div>
+    ${noteSignup()}
+    ${p.tool ? `<section class="kit kit--solo" aria-label="Free download">${toolCard(p.tool)}
+    </section>` : ""}
     ${p.meta.linkedin ? `<p class="li-comment"><a class="btn" href="${escAttr(p.meta.linkedin)}">Comment on LinkedIn →</a></p>` : ""}
-    ${p.tool ? kit(p.tool) : signup()}
     ${older || newer ? `<nav class="prevnext" aria-label="More Lab Notes">
       ${nav}
     </nav>` : ""}
@@ -733,7 +736,15 @@ ${p.html}
 </main>` + FOOT;
 }
 
-// A tool's download card. On a note or tool page it sits beside the sign-up, never in front of it: the download isn't gated.
+// On a note page the sign-up comes first, straight after the note, with the optional "next" teaser above it
+// (outside the consent wording). The download card and the LinkedIn button follow.
+const noteSignup = () => `
+    <div class="note-signup">${HOME.meta.next ? `
+      <p class="next-up">${inline(HOME.meta.next)}</p>` : ""}
+      ${signup()}
+    </div>`;
+
+// A tool's download card. On a tool page it sits beside the sign-up, never gating the download.
 function toolCard(t, { about = true, headingTag = "h2" } = {}) {
   return `
       <div class="kit-file">
