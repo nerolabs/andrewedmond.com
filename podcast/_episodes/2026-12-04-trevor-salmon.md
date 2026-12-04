@@ -36,6 +36,10 @@ We talk about the number he chose not to publish because it would have been unfa
 
 - [RooTrue](https://rootrue.ie)
 
+## Shorts
+
+- [The ghost bus hunter of Dublin](https://www.youtube.com/shorts/pvYS54cM5Is)
+
 ## Transcript
 
 **Trevor:** Well, we have an issue where buses will say that they're operating, but they never actually turn up at the bus stop. People look on the departure boards at bus stops, or they'll look on their phone, or at the official website to look at the timetables. There the bus will say that it's scheduled, or there will be a countdown to a bus arriving, but it never...
