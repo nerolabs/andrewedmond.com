@@ -6,7 +6,7 @@ episode: 2
 guest: Trevor Salmon
 guestRole: Builder of RooTrue.ie; formerly at Twitch
 youtube: https://www.youtube.com/watch?v=MXgGdaB-_Uw
-description: Trevor Salmon measures every bus in Dublin with Claude, including the ones that never show up.
+description: Trevor Salmon measures every bus in Dublin with Claude, including the ones with no tracked bus.
 photo: /podcast/assets/2026-12-04-trevor-salmon.jpg
 photoAlt: Trevor Salmon and Andrew Edmond in conversation on Lab Notes
 duration: "10:25"
@@ -14,9 +14,9 @@ duration: "10:25"
 
 ## Summary
 
-Trevor Salmon and I worked together at Twitch. Since May he's been measuring every bus in Dublin with Claude, including the ones that never show up: the "ghost buses" that sit on the departure board and never arrive. His site is RooTrue.ie.
+Trevor Salmon and I worked together at Twitch. Since May he's been measuring every bus in Dublin with Claude, including the ones with no tracked bus: the "ghost buses" that sit on the departure board with no bus behind them on the GPS. His site is RooTrue.ie, and he's on [LinkedIn](https://www.linkedin.com/in/trevor-salmon/).
 
-Trevor calls himself non-technical. As a kid he played Transport Tycoon and SimCity for hours. Now he does it with a real city's data. In his words, Claude "lays the foundations", and his own knowledge of the buses does the rest.
+Trevor doesn't write code by hand. He directs Claude, then checks its work against what actually happens on the street. As a kid he played Transport Tycoon and SimCity for hours. Now he does it with a real city's data. In his words, Claude "lays the foundations", and his own knowledge of the buses does the rest.
 
 We talk about the number he chose not to publish because it would have been unfair to the operators, the journalist who wanted a different story from the one he'd prepared, and why he questions everything Claude tells him. His one rule: size it up. Test a claim on seven days of journeys, not one.
 
