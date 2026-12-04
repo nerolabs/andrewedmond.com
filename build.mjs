@@ -247,8 +247,8 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // tool: a tool's slug from content/tools/; the note then ends with its download beside the sign-up.
 // photoCaption: a short line under the photo, e.g. to say an image is AI-made.
 // shareImage: a 1200x630 crop for link previews (LinkedIn, X); without it, previews use the photo.
-// podcast: an episode's slug, on a note that announces that episode. The home page then shows the latest other note
-// beside the episode, not the same story twice.
+// podcast: an episode's slug, on a note that announces that episode. Announcement notes never take the home page's
+// Lab Note card: that card is always the latest written note.
 const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast"];
 
 function loadNotes(dir) {
@@ -1048,8 +1048,9 @@ function pegboard(brands, intro, headingTag = "h2") {
     </div>`;
 }
 
-// The home page's newest notes, side by side, then one big way into the archive. With podcast episodes,
-// the newest note sits beside the newest episode, and each has its own way in.
+// The home page's newest notes, side by side, then one big way into the archive. With podcast episodes, the rule
+// (Andrew, 4 Dec 2026) is one written note and one episode: the latest written note (never an episode announcement)
+// beside the latest episode, each with its own way in.
 const homeCard = (item, url, tag) => `
       <article class="note-card">
         <a class="note-print" href="${url}" tabindex="-1" aria-hidden="true">${print(item)}</a>
@@ -1139,6 +1140,9 @@ function build() {
   // The podcast section exists once it has an episode: until then, no /podcast/ page and no nav link.
   const PODCAST = episodes.length ? loadPage("podcast", ["intro", "description"]) : null;
   if (episodes.length) NAV = [["/notes/", "Notes"], ["/podcast/", "Podcast"], ...NAV.slice(1)];
+  // Home page rule: one written note beside one episode. Announcement notes (with podcast:) don't count as written.
+  const written = notes.filter((n) => !n.meta.podcast);
+  if (episodes.length && !written.length) fail("notes/_posts", "the home page needs a written Lab Note (one without podcast:) to show beside the latest episode");
   FOOT = FOOT_HTML();
 
   if (errors.length) return report(); // don't render half-valid content
@@ -1201,7 +1205,7 @@ function build() {
   </section>
   <section class="wrap latest" aria-labelledby="latest-h">
     <div class="shelf"><h2 id="latest-h" class="tape">${episodes.length ? "Latest" : "Latest notes"}</h2></div>
-    ${latestNotes(episodes.length ? notes.filter((n) => n.meta.podcast !== episodes[0].meta.slug).slice(0, 1) : notes.slice(0, 2), episodes[0])}
+    ${latestNotes(episodes.length ? written.slice(0, 1) : notes.slice(0, 2), episodes[0])}
   </section>
   <section class="wrap studio" aria-labelledby="studio-h">
     ${pegboard(brands, STUDIO.meta.intro)}

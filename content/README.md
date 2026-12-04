@@ -89,6 +89,14 @@ Agents may start the workflow. An agent may approve the `everyone` run only when
 
 `content/pages/privacy.md` holds the privacy notice. Its body is Markdown. If the site starts collecting anything new, update it in the same change.
 
+## The home page
+
+Rule (Andrew, 4 Dec 2026): the home page shows **one written Lab Note and one podcast episode**, side by side.
+
+- The left card is the latest published written note. A note with `podcast:` in its front matter announces an episode, so it's never the left card.
+- The right card is the latest published episode.
+- The build applies the rule. It fails if there are episodes but no written note to show beside them.
+
 ## Publish a podcast episode
 
 Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/podcast/`. The podcast section appears (page, nav link "Podcast", home tile) once the first episode exists. Episodes use the same sign-up box and the same email list as the notes. They aren't in the notes RSS feed and aren't emailed.
@@ -138,7 +146,7 @@ Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/
    ```
 
    Only `## Summary` is required. Chapters, Links, Shorts and Transcript appear when present. Chapters must start at 0:00 and run in order; each one starts the video at its time. With `full`, the page plays the shorter cut, and chapters and the transcript belong to the full episode: chapter links open it on YouTube at their time. Say so in the Summary, with a link to the full episode.
-3. A Lab Note that announces an episode gets `podcast: <the episode's slug>` in its front matter. The home page then shows the latest other note beside the episode, so the same story doesn't appear twice.
+3. A Lab Note that announces an episode gets `podcast: <the episode's slug>` in its front matter. It then never appears on the home page (see [The home page](#the-home-page)). It still appears at `/notes/` and in the RSS feed.
 4. `content/pages/podcast.md` holds the `/podcast/` page copy: `intro` (one line under the title) and `description` (search and link previews). It must exist once the first episode does.
 5. Push a branch named `episode/<slug>` (or `copy/<slug>`), open a pull request, and merge after the check passes and Andrew has approved it. Content branches may touch `podcast/_episodes/`, `podcast/assets/` and `content/pages/`.
 
