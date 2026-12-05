@@ -41,6 +41,8 @@ const PERSON = {
     "https://github.com/nerolabs",
   ],
 };
+// Pages that don't carry PERSON in full point at it with this: Google wants author's @type and name on the page itself.
+const PERSON_REF = { "@type": "Person", "@id": PERSON["@id"], name: PERSON.name, url: PERSON.url };
 const ldJson = (data) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c")}</script>\n`;
 // IndexNow (Bing and others): the key is public by design; the deploy job pings with it.
 const INDEXNOW_KEY = "4f8c1888ab6b862c059c1b45709a1166";
@@ -817,8 +819,8 @@ function notePage(p, list) {
       datePublished: p.meta.date,
       dateModified: p.meta.date,
       image: absUrl(p.meta.shareImage || p.meta.photo),
-      author: { "@id": PERSON["@id"] },
-      publisher: { "@id": PERSON["@id"] },
+      author: PERSON_REF,
+      publisher: PERSON_REF,
       isPartOf: { "@type": "Blog", name: "Lab Notes", url: SITE + "/notes/" },
     }),
   }) + `
@@ -892,11 +894,12 @@ function episodePage(e, list) {
     name: e.meta.title,
     description: e.meta.description,
     thumbnailUrl: absUrl(e.meta.photo),
-    uploadDate: e.meta.date,
+    // Google needs a time and timezone. Midday UTC keeps the same calendar day from the US to Asia.
+    uploadDate: `${e.meta.date}T12:00:00Z`,
     embedUrl: `https://www.youtube-nocookie.com/embed/${e.youtube}`,
     url: SITE + epUrl(e),
     ...(e.meta.duration ? { duration: isoDuration(e.meta.duration) } : {}),
-    author: { "@id": PERSON["@id"] },
+    author: PERSON_REF,
     ...(e.chapters.length && !e.full ? { hasPart: e.chapters.map((c, k) => ({
       "@type": "Clip", name: c.title, startOffset: c.t, ...(ends[k] !== undefined ? { endOffset: ends[k] } : {}), url: ytWatch(e.youtube, c.t),
     })) } : {}),
@@ -992,7 +995,7 @@ function toolPage(t, notes) {
       encodingFormat: "text/markdown",
       dateModified: t.meta.updated,
       isAccessibleForFree: true,
-      author: { "@id": PERSON["@id"] },
+      author: PERSON_REF,
       ...(from.length ? { isBasedOn: SITE + postUrl(from[0]) } : {}),
     }),
   }) + `
@@ -1196,7 +1199,7 @@ function build() {
     desc: HOME.meta.description,
     path: "/",
     current: "/",
-    extraHead: anchorScript + ldJson({ "@graph": [PERSON, { "@type": "WebSite", name: AUTHOR, url: SITE + "/", author: { "@id": PERSON["@id"] } }] }),
+    extraHead: anchorScript + ldJson({ "@graph": [PERSON, { "@type": "WebSite", name: AUTHOR, url: SITE + "/", author: PERSON_REF }] }),
   }) + `
 <main id="main">
   <section class="wrap bench" aria-label="Introduction">
