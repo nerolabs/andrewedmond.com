@@ -925,6 +925,7 @@ function episodePage(e, list) {
       <a class="video-play" href="${ytWatch(e.youtube)}" aria-label="Play the episode: ${escAttr(e.meta.title)}"><img src="${escAttr(e.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(e.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
     </div>
     <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>
+    ${noteSignup()}
     <div class="prose">
       <h2>In this episode</h2>
 ${e.summary}${e.chapters.length ? `
@@ -942,7 +943,6 @@ ${e.shorts}` : ""}${e.transcript ? `
 ${e.transcript}
       </details>` : ""}
     </div>
-    ${noteSignup()}
     ${e.meta.linkedin ? `<p class="li-comment"><a class="btn" href="${escAttr(e.meta.linkedin)}">Comment on LinkedIn →</a></p>` : ""}
     ${older || newer ? `<nav class="prevnext" aria-label="More episodes">
       ${nav}
