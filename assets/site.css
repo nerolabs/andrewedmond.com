@@ -289,6 +289,7 @@ html[data-labnotes="pending"] .order-pending,html[data-labnotes="subscribed"] .o
 .chapters a:hover{ text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:3px; }
 .chapters .ts{ display:inline-block; min-width:4.6em; font-variant-numeric:tabular-nums; font-weight:600; }
 .transcript summary{ cursor:pointer; font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:.05em; font-size:20px; margin-bottom:12px; }
+.episode .note-signup{ margin-top:clamp(28px,4vw,44px); } /* right under the player (MFL Marketing, 7 Dec) */
 .episode .prose{ margin-top:clamp(28px,4vw,44px); }
 .episode .prose > h2:first-child{ margin-top:0; }
 .see-all{ display:flex; flex-wrap:wrap; justify-content:center; gap:16px 24px; }

@@ -99,7 +99,7 @@ Rule (Andrew, 4 Dec 2026): the home page shows **one written Lab Note and one po
 
 ## Publish a podcast episode
 
-Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/podcast/`. The podcast section appears (page, nav link "Podcast", home tile) once the first episode exists. Episodes use the same sign-up box and the same email list as the notes. They aren't in the notes RSS feed and aren't emailed.
+Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/podcast/`. The podcast section appears (page, nav link "Podcast", home tile) once the first episode exists. Episodes use the same sign-up box and the same email list as the notes. On an episode page the box sits right under the player, above the summary and transcript. They aren't in the notes RSS feed and aren't emailed.
 
 1. Put the episode's image in `podcast/assets/`. Use a 16:9 image under 400 KB, such as the YouTube thumbnail. The page shows it until a visitor presses play; nothing loads from YouTube before that.
 2. Add `podcast/_episodes/YYYY-MM-DD-<slug>.md`:
