@@ -2,8 +2,9 @@
 title: Re-discovering ancient homes in Spain with AI
 slug: rediscovering-ancient-homes-in-spain-with-ai
 date: 2026-12-08
-photo: /notes/assets/rediscovering-ancient-homes-in-spain-with-ai.jpg
-photoAlt: Andrew Edmond, in glasses and a cream sweater, talks to the camera in front of a pale wall with a trailing green plant.
+photo: /notes/assets/rediscovering-ancient-homes-in-spain-with-ai-pool.jpg
+photoAlt: A render of the restored patio house in Jerez, with a narrow pool beside a tiled mural of the Feria del Caballo.
+photoCaption: A render of what the house could become, made with Blender and AI.
 tool: house-model-handoff
 description: I dream of restoring an old home in Jerez. With an iPhone and Claude AI, I can reimagine one in 3D, then run the numbers before deciding.
 ---
