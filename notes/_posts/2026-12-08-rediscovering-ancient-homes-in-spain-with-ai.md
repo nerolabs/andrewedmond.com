@@ -7,6 +7,7 @@ photoAlt: A render of the restored patio house in Jerez, with a narrow pool besi
 photoCaption: A render of what the house could become, made with Blender and AI.
 video: /notes/assets/rediscovering-ancient-homes-in-spain-with-ai.mp4
 tool: house-model-handoff
+linkedin: https://www.linkedin.com/feed/update/urn:li:ugcPost:7536098316665716736/
 description: I dream of restoring an old home in Jerez. With an iPhone and Claude AI, I can reimagine one in 3D, then run the numbers before deciding.
 ---
 
