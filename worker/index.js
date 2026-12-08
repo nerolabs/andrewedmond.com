@@ -2,6 +2,7 @@
 // The Worker runs first on every request (wrangler.toml), so redirects, 410s and security headers apply everywhere.
 import { verifyGithub } from "./oidc.js";
 import { send } from "./send.js";
+import { withRange } from "./range.js";
 import { confirm, subscribe, unsubscribe } from "./subscribe.js";
 
 const WWW = "www.andrewedmond.com";
@@ -19,6 +20,8 @@ const REDIRECTS = {
 const GONE = /^\/blog(\/|$)/;
 // Tool files (e.g. the Mac organizer handoff). Each successful GET adds one to that day's count.
 const TOOL_FILE = /^\/tools\/[a-z0-9-]+\/[^/]+\.md$/;
+// Note videos, served in byte ranges (worker/range.js).
+const VIDEO = /^\/notes\/assets\/[^/]+\.mp4$/;
 
 const HEADERS = {
   "Strict-Transport-Security": "max-age=31536000",
@@ -88,13 +91,14 @@ export default {
 
     const path = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
     if (REDIRECTS[path]) return Response.redirect(new URL(REDIRECTS[path], url).toString(), 301);
-    if (url.pathname.startsWith("/_email/")) return secure(await notFound(env, url, 404)); // read by the Worker only
+    if (/^\/_(email|media)\//.test(url.pathname)) return secure(await notFound(env, url, 404)); // read by the Worker only
     if (GONE.test(url.pathname)) return secure(await notFound(env, url, 410));
 
     const res = await env.ASSETS.fetch(request);
     if (request.method === "GET" && res.status === 200 && TOOL_FILE.test(url.pathname)) {
       ctx.waitUntil(countDownload(env, url.pathname, request.headers.get("User-Agent") || ""));
     }
+    if (VIDEO.test(url.pathname)) return secure(withRange(request, res, (await mediaSizes(env, url))[url.pathname]));
     return secure(res);
   },
 };
@@ -110,6 +114,18 @@ async function countDownload(env, path, ua) {
   } catch (e) {
     console.error("download count failed", e);
   }
+}
+
+// Video file sizes in bytes, written by the build. Read once per Worker instance.
+let sizes;
+function mediaSizes(env, url) {
+  sizes ??= env.ASSETS.fetch(new Request(new URL("/_media/sizes.json", url)))
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => {
+      sizes = undefined; // try again on the next request
+      return {};
+    });
+  return sizes;
 }
 
 // The site's 404 page, with the given status.

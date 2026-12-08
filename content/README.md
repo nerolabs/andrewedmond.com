@@ -56,6 +56,7 @@ Everything else (layout, CSS, `build.mjs`, redirects, the workflow) belongs to t
 | `dek` | no | A standfirst shown under the title |
 | `photoCaption` | no | A short line under the photo, for example "Image made with ChatGPT." |
 | `tool` | no | A tool's slug from `content/tools/`. The note then ends with that download beside the sign-up |
+| `video` | no | `/notes/assets/<file>.mp4`, shown in place of the photo. The photo becomes the video's poster, so make it a still from the video, the same shape. H.264 with faststart, under 15 MB (the build fails over 25 MB). Email shows the photo with a "Watch the video" link. Never put a `<video>` tag in the body |
 
 Any other field fails the build, which catches typos such as `photoalt`.
 

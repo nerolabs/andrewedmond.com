@@ -107,6 +107,9 @@ html[data-labnotes="pending"] .order-pending,html[data-labnotes="subscribed"] .o
 /* ---- prints: note photos, pinned up, at their natural shape ---- */
 .print{ position:relative; background:var(--paper); padding:14px 14px 16px; border:1px solid rgba(22,20,15,.35); box-shadow:0 10px 18px -10px rgba(22,20,15,.5); transform:rotate(-1deg); margin:0; }
 .print img{ display:block; width:100%; height:auto; }
+/* A note's video (video: field). Tall videos stay within most of the screen's height. */
+.print video{ display:block; width:100%; height:auto; background:var(--ink); }
+.print.print--video{ max-width:min(900px, calc(78vh * var(--ar) + 28px)); }
 .print figcaption{ margin:10px 2px 0; font-size:15px; color:var(--ink2); }
 .pin{ position:absolute; top:-9px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#FFE27A 0 20%,var(--yellow) 21% 60%,#B88A00 100%); border:2px solid var(--ink); }
 .pin.l{ left:22px; } .pin.r{ right:22px; }
