@@ -807,7 +807,7 @@ const print = (p, cls = "", caption = false) => {
 // and nothing downloads until the reader presses play. Tall videos are kept to most of the screen's height.
 const videoPrint = (p) => {
   const [w, h] = photoSize(p.meta.photo);
-  return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(p.meta.photo)}" width="${w}" height="${h}" aria-label="${escAttr(p.meta.photoAlt)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
+  return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(p.meta.photo)}" width="${w}" height="${h}" aria-label="Video: ${escAttr(p.meta.title)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
 };
 const dateTag = (p) => `<time datetime="${p.meta.date}">${humanDate(p.meta.date)}</time>`;
 
