@@ -251,7 +251,10 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // shareImage: a 1200x630 crop for link previews (LinkedIn, X); without it, previews use the photo.
 // podcast: an episode's slug, on a note that announces that episode. Announcement notes never take the home page's
 // Lab Note card: that card is always the latest written note.
-const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast"];
+// video: /notes/assets/<file>.mp4, shown in place of the photo, which becomes its poster (Andrew, 8 Dec 2026).
+// The Worker serves it in byte ranges (worker/range.js); email shows the photo with a link to watch it on the site.
+const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video"];
+const VIDEO_MAX = 25 * 1024 * 1024; // Cloudflare's per-file limit for static assets
 
 function loadNotes(dir) {
   const abs = join(ROOT, dir);
@@ -275,6 +278,12 @@ function loadNotes(dir) {
       else if (statSync(join(ROOT, meta.photo)).size > 600 * 1024) warn(where, `photo ${meta.photo} is over 600 KB; aim for under 400 KB`);
     }
     if (meta.shareImage && (!/^\/notes\/assets\/[^/]+\.(jpe?g|png)$/i.test(meta.shareImage) || !existsSync(join(ROOT, meta.shareImage)))) fail(where, `shareImage must be an existing /notes/assets/<file>.jpg`);
+    if (meta.video) {
+      if (!/^\/notes\/assets\/[^/]+\.mp4$/.test(meta.video)) fail(where, `video must be /notes/assets/<file>.mp4`);
+      else if (!existsSync(join(ROOT, meta.video))) fail(where, `video ${meta.video} doesn't exist`);
+      else if (statSync(join(ROOT, meta.video)).size > VIDEO_MAX) fail(where, `video ${meta.video} is over 25 MB, the most Cloudflare serves; re-encode it smaller`);
+      else if (statSync(join(ROOT, meta.video)).size > 20 * 1024 * 1024) warn(where, `video ${meta.video} is over 20 MB; aim for under 15 MB`);
+    }
     if (/^\s*</m.test(body)) warn(where, "raw HTML in the body; ask the build before using it");
     notes.push({ file, meta, body, html: renderMarkdown(body) });
   }
@@ -729,7 +738,8 @@ function noteEmailHtml(p) {
 <p style="font-family:${MAIL.display};font-weight:800;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:${MAIL.ink2};margin:0 0 10px">${humanDate(p.meta.date)}</p>
 <h1 style="font-family:${MAIL.display};font-weight:900;font-size:42px;line-height:.95;text-transform:uppercase;margin:0 0 24px;color:${MAIL.ink}">${esc(p.meta.title)}</h1>
 </td></tr>
-<tr><td style="padding:0 32px 26px"><a href="${url}"><img src="${SITE}${p.meta.photo}" alt="${escAttr(p.meta.photoAlt)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid ${MAIL.edge}"></a></td></tr>
+<tr><td style="padding:0 32px 26px"><a href="${url}${p.meta.video ? "#video" : ""}"><img src="${SITE}${p.meta.photo}" alt="${escAttr(p.meta.photoAlt)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid ${MAIL.edge}"></a>${p.meta.video ? `
+<p style="font-family:${MAIL.display};font-weight:800;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;margin:12px 0 0"><a href="${url}#video" style="color:${MAIL.ink};text-decoration:underline;text-decoration-color:${MAIL.yellow};text-decoration-thickness:3px">&#9654; Watch the video on the site</a></p>` : ""}</td></tr>
 <tr><td style="padding:0 32px;font-family:${MAIL.body};font-size:18px;line-height:1.62;color:${MAIL.ink}">
 ${emailBody(p.html)}
 </td></tr>
@@ -759,7 +769,7 @@ function noteEmailText(p) {
 
 ${p.meta.title}
 ${humanDate(p.meta.date)}
-
+${p.meta.video ? `\nWatch the video: ${SITE}${postUrl(p)}#video\n` : ""}
 ${body}
 
 Read it on the site: ${SITE}${postUrl(p)}
@@ -793,6 +803,12 @@ const print = (p, cls = "", caption = false) => {
   const [w, h] = photoSize(p.meta.photo);
   return `<figure class="print${cls}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><img src="${escAttr(p.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(p.meta.photoAlt)}">${caption && p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
 };
+// A note's video, in the same pinned print. The photo is its poster, so the shape is reserved before anything loads,
+// and nothing downloads until the reader presses play. Tall videos are kept to most of the screen's height.
+const videoPrint = (p) => {
+  const [w, h] = photoSize(p.meta.photo);
+  return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(p.meta.photo)}" width="${w}" height="${h}" aria-label="${escAttr(p.meta.photoAlt)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
+};
 const dateTag = (p) => `<time datetime="${p.meta.date}">${humanDate(p.meta.date)}</time>`;
 
 function notePage(p, list) {
@@ -822,6 +838,15 @@ function notePage(p, list) {
       author: PERSON_REF,
       publisher: PERSON_REF,
       isPartOf: { "@type": "Blog", name: "Lab Notes", url: SITE + "/notes/" },
+      ...(p.meta.video ? { video: {
+        "@type": "VideoObject",
+        name: p.meta.title,
+        description: p.meta.description,
+        thumbnailUrl: absUrl(p.meta.photo),
+        uploadDate: `${p.meta.date}T12:00:00Z`,
+        contentUrl: SITE + p.meta.video,
+        author: PERSON_REF,
+      } } : {}),
     }),
   }) + `
 <main id="main">
@@ -832,7 +857,7 @@ function notePage(p, list) {
       <h1>${esc(p.meta.title)}</h1>
       ${p.meta.dek ? `<p class="dek">${inline(p.meta.dek)}</p>` : ""}
     </header>
-    ${print(p, " print--wide", true)}
+    ${p.meta.video ? videoPrint(p) : print(p, " print--wide", true)}
     <div class="prose">
 ${p.html}
     </div>
@@ -844,8 +869,14 @@ ${p.html}
       ${nav}
     </nav>` : ""}
   </article>
-</main>` + FOOT;
+</main>` + (p.meta.video ? FOOT.replace("</body>", `${NOTE_VIDEO_SCRIPT}\n</body>`) : FOOT);
 }
+// Counts a note video's first play per page view (PostHog, cookieless like the rest of the site).
+const NOTE_VIDEO_SCRIPT = `<script>
+document.querySelector('#video video')?.addEventListener('play', () => {
+  if (window.posthog && posthog.capture) posthog.capture('note_video_play', {page: location.pathname});
+}, {once: true});
+</script>`;
 
 // On a note page the sign-up comes first, straight after the note. The download card and the LinkedIn button follow.
 const noteSignup = () => `
@@ -1118,6 +1149,12 @@ function build() {
     if (existsSync(join(ROOT, s))) cpSync(join(ROOT, s), join(OUT, s), { recursive: true });
     else if (!s.endsWith("/assets")) fail(s, "static file missing"); // asset folders may be empty
   }
+  // Video sizes for the Worker's byte ranges (worker/range.js): the asset server doesn't say how big a file is.
+  const videoDir = join(ROOT, "notes/assets");
+  const sizes = Object.fromEntries((existsSync(videoDir) ? readdirSync(videoDir) : []).filter((f) => f.endsWith(".mp4"))
+    .map((f) => [`/notes/assets/${f}`, statSync(join(videoDir, f)).size]));
+  mkdirSync(join(OUT, "_media"), { recursive: true });
+  writeFileSync(join(OUT, "_media/sizes.json"), JSON.stringify(sizes) + "\n");
   CSS_VERSION = createHash("sha256").update(readFileSync(join(ROOT, "assets/site.css"))).digest("hex").slice(0, 10);
 
   HOME = loadPage("home", ["kicker", "intro", "signup", "button", "description"]);
