@@ -229,7 +229,24 @@ function loadPage(name, required) {
   return page;
 }
 // home: heading = the sign-up box title (falls back to the button text).
-const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading"] };
+const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading"], "next-note": ["date", "signup", "button"] };
+
+// Episode pages' sign-up box can name next Tuesday's note (content/pages/next-note.md). It shows only while that
+// note is still to come: once a note dated on or after it is published, or the date has passed, the box goes back
+// to the home page's line. Empty slots also mean the home page's line.
+let NEXT_BOX;
+function nextNoteBox(notes) {
+  const where = "content/pages/next-note.md";
+  const { date, signup: line, button } = loadPage("next-note", []).meta;
+  if (!date && !line && !button) return undefined;
+  if (!date || !line || !button) { fail(where, "set date, signup and button together, or leave all three empty"); return undefined; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { fail(where, "date must look like 2026-12-15"); return undefined; }
+  if (new Date(`${date}T12:00:00Z`).getUTCDay() !== 2) warn(where, `${date} isn't a Tuesday`);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  if (notes.some((n) => n.meta.date >= date)) { warn(where, `a note dated ${date} or later is published, so episode pages use the home page's line`); return undefined; }
+  if (today > date) { warn(where, `${date} has passed, so episode pages use the home page's line`); return undefined; }
+  return { line, button };
+}
 
 // Studio brands: one Markdown list item per brand, "- [Name](https://url): one line".
 function parseBrands(body, where) {
@@ -519,7 +536,7 @@ const SIGNUP_SCRIPT = () => `<script>
         });
         got.then(function(t){
           return fetch('/api/subscribe', {method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({email: input.value, consent: CONSENT, turnstile: t})});
+            body: JSON.stringify({email: input.value, consent: f.getAttribute('data-consent') || CONSENT, turnstile: t})});
         }).then(function(r){ return r.json().then(function(b){ return {ok: r.ok, b: b}; }); })
         .then(function(x){
           if (!x.ok) return fail(x.b.error || 'Something went wrong. Please try again.');
@@ -662,19 +679,19 @@ let FOOT = ""; // set once the home page's copy is loaded (the sign-up script ne
 // sign-up line plus the small print, exactly as shown.
 let HOME = { meta: {} };
 const SMALL_PRINT = "Double opt-in: I'll email you a link to confirm. Unsubscribe any time.";
-const consentText = () => `${HOME.meta.signup} ${SMALL_PRINT}`;
-function signup() {
+const consentText = (line = HOME.meta.signup) => `${line} ${SMALL_PRINT}`;
+function signup({ line = HOME.meta.signup, button = HOME.meta.button } = {}) {
   return `
     <section class="order" aria-label="Lab Notes by email">
       <span class="clip" aria-hidden="true"></span>
       <div class="order-new">
         <h2>${esc(HOME.meta.heading || HOME.meta.button)}</h2>
-        <p>${inline(HOME.meta.signup)}</p>
-        <form class="signup-form" action="/api/subscribe" method="post" novalidate>
+        <p>${inline(line)}</p>
+        <form class="signup-form" action="/api/subscribe" method="post" novalidate data-consent="${escAttr(consentText(line))}">
           <label for="signup-email">Email address</label>
           <div class="field">
             <input id="signup-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
-            <button type="submit">${esc(HOME.meta.button)}</button>
+            <button type="submit">${esc(button)}</button>
           </div>
           <div class="signup-check"></div>
         </form>
@@ -879,9 +896,9 @@ document.querySelector('#video video')?.addEventListener('play', () => {
 </script>`;
 
 // On a note page the sign-up comes first, straight after the note. The download card and the LinkedIn button follow.
-const noteSignup = () => `
+const noteSignup = (opts) => `
     <div class="note-signup">
-      ${signup()}
+      ${signup(opts)}
     </div>`;
 
 /* ---- podcast pages ---- */
@@ -956,7 +973,7 @@ function episodePage(e, list) {
       <a class="video-play" href="${ytWatch(e.youtube)}" aria-label="Play the episode: ${escAttr(e.meta.title)}"><img src="${escAttr(e.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(e.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
     </div>
     <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>
-    ${noteSignup()}
+    ${noteSignup(NEXT_BOX)}
     <div class="prose">
       <h2>In this episode</h2>
 ${e.summary}${e.chapters.length ? `
@@ -1183,6 +1200,7 @@ function build() {
   // Home page rule: one written note beside one episode. Announcement notes (with podcast:) don't count as written.
   const written = notes.filter((n) => !n.meta.podcast);
   if (episodes.length && !written.length) fail("notes/_posts", "the home page needs a written Lab Note (one without podcast:) to show beside the latest episode");
+  NEXT_BOX = nextNoteBox(notes);
   FOOT = FOOT_HTML();
 
   if (errors.length) return report(); // don't render half-valid content

@@ -151,6 +151,24 @@ Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/
 4. `content/pages/podcast.md` holds the `/podcast/` page copy: `intro` (one line under the title) and `description` (search and link previews). It must exist once the first episode does.
 5. Push a branch named `episode/<slug>` (or `copy/<slug>`), open a pull request, and merge after the check passes and Andrew has approved it. Content branches may touch `podcast/_episodes/`, `podcast/assets/` and `content/pages/`.
 
+## Name next Tuesday's note on episode pages
+
+On episode pages only, the sign-up box can name the next note. `content/pages/next-note.md` holds it:
+
+```markdown
+---
+date: 2026-12-15
+signup: "Liked this conversation? Next Tuesday: the note's topic. Free by email."
+button: Send me Tuesday's note
+---
+```
+
+- `date` is the Tuesday the note publishes. `signup` is the line above the email field, and `button` is the button text.
+- Set all three, or leave all three empty. Empty slots mean the home page's line and button.
+- The box goes back to the home page's line by itself when a note dated on or after `date` is published, or when `date` has passed. The build logs a warning when that happens.
+- The consent the Worker records is the line the visitor saw, plus the small print.
+- Change it on a `copy/<slug>` branch each week, like other page copy.
+
 ## Publish a tool
 
 A tool is something people can download and use, listed at `/tools/`. The download is never gated: the sign-up sits beside it.
