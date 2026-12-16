@@ -270,7 +270,9 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // Lab Note card: that card is always the latest written note.
 // video: /notes/assets/<file>.mp4, shown in place of the photo, which becomes its poster (Andrew, 8 Dec 2026).
 // The Worker serves it in byte ranges (worker/range.js); email shows the photo with a link to watch it on the site.
-const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video"];
+// youtube: a YouTube ID or watch URL, played like an episode: the photo with a play button, and nothing loads from
+// YouTube until the reader presses play (16 Dec 2026). A note takes video or youtube, not both.
+const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video", "youtube"];
 const VIDEO_MAX = 25 * 1024 * 1024; // Cloudflare's per-file limit for static assets
 
 function loadNotes(dir) {
@@ -301,8 +303,11 @@ function loadNotes(dir) {
       else if (statSync(join(ROOT, meta.video)).size > VIDEO_MAX) fail(where, `video ${meta.video} is over 25 MB, the most Cloudflare serves; re-encode it smaller`);
       else if (statSync(join(ROOT, meta.video)).size > 20 * 1024 * 1024) warn(where, `video ${meta.video} is over 20 MB; aim for under 15 MB`);
     }
+    const youtube = meta.youtube ? youtubeId(meta.youtube) : "";
+    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID or its https://www.youtube.com/watch?v=... URL`);
+    if (meta.youtube && meta.video) fail(where, `use video or youtube, not both`);
     if (/^\s*</m.test(body)) warn(where, "raw HTML in the body; ask the build before using it");
-    notes.push({ file, meta, body, html: renderMarkdown(body) });
+    notes.push({ file, meta, body, youtube, html: renderMarkdown(body) });
   }
   // newest first
   return notes.sort((a, b) => (a.meta.date < b.meta.date ? 1 : a.meta.date > b.meta.date ? -1 : 0));
@@ -755,7 +760,7 @@ function noteEmailHtml(p) {
 <p style="font-family:${MAIL.display};font-weight:800;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:${MAIL.ink2};margin:0 0 10px">${humanDate(p.meta.date)}</p>
 <h1 style="font-family:${MAIL.display};font-weight:900;font-size:42px;line-height:.95;text-transform:uppercase;margin:0 0 24px;color:${MAIL.ink}">${esc(p.meta.title)}</h1>
 </td></tr>
-<tr><td style="padding:0 32px 26px"><a href="${url}${p.meta.video ? "#video" : ""}"><img src="${SITE}${p.meta.photo}" alt="${escAttr(p.meta.photoAlt)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid ${MAIL.edge}"></a>${p.meta.video ? `
+<tr><td style="padding:0 32px 26px"><a href="${url}${hasVideo(p) ? "#video" : ""}"><img src="${SITE}${p.meta.photo}" alt="${escAttr(p.meta.photoAlt)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid ${MAIL.edge}"></a>${hasVideo(p) ? `
 <p style="font-family:${MAIL.display};font-weight:800;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;margin:12px 0 0"><a href="${url}#video" style="color:${MAIL.ink};text-decoration:underline;text-decoration-color:${MAIL.yellow};text-decoration-thickness:3px">&#9654; Watch the video on the site</a></p>` : ""}</td></tr>
 <tr><td style="padding:0 32px;font-family:${MAIL.body};font-size:18px;line-height:1.62;color:${MAIL.ink}">
 ${emailBody(p.html)}
@@ -786,7 +791,7 @@ function noteEmailText(p) {
 
 ${p.meta.title}
 ${humanDate(p.meta.date)}
-${p.meta.video ? `\nWatch the video: ${SITE}${postUrl(p)}#video\n` : ""}
+${hasVideo(p) ? `\nWatch the video: ${SITE}${postUrl(p)}#video\n` : ""}
 ${body}
 
 Read it on the site: ${SITE}${postUrl(p)}
@@ -826,6 +831,15 @@ const videoPrint = (p) => {
   const [w, h] = photoSize(p.meta.photo);
   return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(p.meta.photo)}" width="${w}" height="${h}" aria-label="Video: ${escAttr(p.meta.title)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
 };
+// A note's YouTube video: the episode player (the photo with a play button; VIDEO_SCRIPT loads YouTube on press).
+const youtubePrint = (p) => {
+  const [w, h] = photoSize(p.meta.photo);
+  return `<div class="video" id="video" data-yt="${escAttr(p.youtube)}" data-title="${escAttr(p.meta.title)}">
+      <a class="video-play" href="${ytWatch(p.youtube)}" aria-label="Play the video: ${escAttr(p.meta.title)}"><img src="${escAttr(p.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(p.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
+    </div>
+    <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>`;
+};
+const hasVideo = (p) => Boolean(p.meta.video || p.youtube);
 const dateTag = (p) => `<time datetime="${p.meta.date}">${humanDate(p.meta.date)}</time>`;
 
 function notePage(p, list) {
@@ -864,6 +878,16 @@ function notePage(p, list) {
         contentUrl: SITE + p.meta.video,
         author: PERSON_REF,
       } } : {}),
+      ...(p.youtube ? { video: {
+        "@type": "VideoObject",
+        name: p.meta.title,
+        description: p.meta.description,
+        thumbnailUrl: absUrl(p.meta.photo),
+        uploadDate: `${p.meta.date}T12:00:00Z`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${p.youtube}`,
+        url: ytWatch(p.youtube),
+        author: PERSON_REF,
+      } } : {}),
     }),
   }) + `
 <main id="main">
@@ -874,7 +898,7 @@ function notePage(p, list) {
       <h1>${esc(p.meta.title)}</h1>
       ${p.meta.dek ? `<p class="dek">${inline(p.meta.dek)}</p>` : ""}
     </header>
-    ${p.meta.video ? videoPrint(p) : print(p, " print--wide", true)}
+    ${p.meta.video ? videoPrint(p) : p.youtube ? youtubePrint(p) : print(p, " print--wide", true)}
     <div class="prose">
 ${p.html}
     </div>
@@ -886,7 +910,8 @@ ${p.html}
       ${nav}
     </nav>` : ""}
   </article>
-</main>` + (p.meta.video ? FOOT.replace("</body>", `${NOTE_VIDEO_SCRIPT}\n</body>`) : FOOT);
+</main>` + (p.meta.video ? FOOT.replace("</body>", `${NOTE_VIDEO_SCRIPT}\n</body>`)
+    : p.youtube ? FOOT.replace("</body>", `${VIDEO_SCRIPT.replace("'podcast_play'", "'note_video_play'")}\n</body>`) : FOOT);
 }
 // Counts a note video's first play per page view (PostHog, cookieless like the rest of the site).
 const NOTE_VIDEO_SCRIPT = `<script>
