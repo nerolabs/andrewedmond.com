@@ -286,6 +286,9 @@ html[data-labnotes="pending"] .order-pending,html[data-labnotes="subscribed"] .o
 .video-play:hover .video-btn,.video-play:focus-visible .video-btn{ background:var(--paper); }
 .video iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
 .video-note{ font-size:15px; color:var(--ink2); margin:18px 0 0; }
+/* A YouTube Short on a note: upright, centred, never taller than most of the screen. */
+.video--tall{ aspect-ratio:9/16; width:min(100%, 380px); width:min(100%, 380px, 46svh); margin-left:auto; margin-right:auto; }
+.video--tall + .video-note{ text-align:center; }
 .chapters{ list-style:none; padding:0; margin:0 0 1.2em; }
 .chapters li{ margin:0 0 6px; }
 .chapters a{ text-decoration:none; }
