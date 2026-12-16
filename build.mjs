@@ -272,7 +272,8 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // The Worker serves it in byte ranges (worker/range.js); email shows the photo with a link to watch it on the site.
 // youtube: a YouTube ID or watch URL, played like an episode: the photo with a play button, and nothing loads from
 // YouTube until the reader presses play (16 Dec 2026). A note takes video or youtube, not both.
-// A youtube.com/shorts/<id> URL plays upright (9:16) and needs poster: a 9:16 image for the play button (16 Dec 2026).
+// poster: an image the video's shape, for a video or youtube that isn't the photo's shape (a 4:5 cut beside a 16:9
+// photo). The player takes the poster's shape. A youtube.com/shorts/<id> URL always needs one (16 Dec 2026).
 // The photo still makes the home card, the feed, the email and link previews.
 const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video", "youtube", "poster"];
 const VIDEO_MAX = 25 * 1024 * 1024; // Cloudflare's per-file limit for static assets
@@ -310,10 +311,10 @@ function loadNotes(dir) {
     if (meta.youtube && meta.video) fail(where, `use video or youtube, not both`);
     const tall = /\/shorts\//.test(meta.youtube || "");
     if (tall && !meta.poster) fail(where, `a YouTube Short needs poster: a 9:16 image in /notes/assets/ for its play button`);
-    if (meta.poster && !tall) fail(where, `poster is only for a youtube.com/shorts/ URL`);
+    if (meta.poster && !meta.youtube && !meta.video) fail(where, `poster is only for video or youtube`);
     if (meta.poster && !existsSync(join(ROOT, meta.poster))) fail(where, `poster ${meta.poster} doesn't exist`);
     if (/^\s*</m.test(body)) warn(where, "raw HTML in the body; ask the build before using it");
-    notes.push({ file, meta, body, youtube, tall, html: renderMarkdown(body) });
+    notes.push({ file, meta, body, youtube, html: renderMarkdown(body) });
   }
   // newest first
   return notes.sort((a, b) => (a.meta.date < b.meta.date ? 1 : a.meta.date > b.meta.date ? -1 : 0));
@@ -834,15 +835,16 @@ const print = (p, cls = "", caption = false) => {
 // A note's video, in the same pinned print. The photo is its poster, so the shape is reserved before anything loads,
 // and nothing downloads until the reader presses play. Tall videos are kept to most of the screen's height.
 const videoPrint = (p) => {
-  const [w, h] = photoSize(p.meta.photo);
-  return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(p.meta.photo)}" width="${w}" height="${h}" aria-label="Video: ${escAttr(p.meta.title)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
+  const poster = p.meta.poster || p.meta.photo;
+  const [w, h] = photoSize(poster);
+  return `<figure class="print print--wide print--video" id="video" style="--ar:${(w / h).toFixed(4)}"><span class="pin l" aria-hidden="true"></span><span class="pin r" aria-hidden="true"></span><video controls playsinline preload="none" poster="${escAttr(poster)}" width="${w}" height="${h}" aria-label="Video: ${escAttr(p.meta.title)}"><source src="${escAttr(p.meta.video)}" type="video/mp4"><a href="${escAttr(p.meta.video)}">Download the video</a></video>${p.meta.photoCaption ? `<figcaption>${esc(p.meta.photoCaption)}</figcaption>` : ""}</figure>`;
 };
 // A note's YouTube video: the episode player (the photo with a play button; VIDEO_SCRIPT loads YouTube on press).
 const youtubePrint = (p) => {
-  const img = p.tall ? p.meta.poster : p.meta.photo;
+  const img = p.meta.poster || p.meta.photo;
   const [w, h] = photoSize(img);
-  return `<div class="video${p.tall ? " video--tall" : ""}" id="video" data-yt="${escAttr(p.youtube)}" data-title="${escAttr(p.meta.title)}">
-      <a class="video-play" href="${ytWatch(p.youtube)}" aria-label="Play the video: ${escAttr(p.meta.title)}"><img src="${escAttr(img)}" width="${w}" height="${h}" alt="${p.tall ? "" : escAttr(p.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
+  return `<div class="video${p.meta.poster ? " video--shaped" : ""}" id="video"${p.meta.poster ? ` style="--ar:${(w / h).toFixed(4)}"` : ""} data-yt="${escAttr(p.youtube)}" data-title="${escAttr(p.meta.title)}">
+      <a class="video-play" href="${ytWatch(p.youtube)}" aria-label="Play the video: ${escAttr(p.meta.title)}"><img src="${escAttr(img)}" width="${w}" height="${h}" alt="${p.meta.poster ? "" : escAttr(p.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
     </div>
     <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>`;
 };
@@ -889,7 +891,7 @@ function notePage(p, list) {
         "@type": "VideoObject",
         name: p.meta.title,
         description: p.meta.description,
-        thumbnailUrl: absUrl(p.tall ? p.meta.poster : p.meta.photo),
+        thumbnailUrl: absUrl(p.meta.poster || p.meta.photo),
         uploadDate: `${p.meta.date}T12:00:00Z`,
         embedUrl: `https://www.youtube-nocookie.com/embed/${p.youtube}`,
         url: ytWatch(p.youtube),
