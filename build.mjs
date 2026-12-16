@@ -272,7 +272,9 @@ const NOTE_REQUIRED = ["title", "slug", "date", "photo", "photoAlt", "descriptio
 // The Worker serves it in byte ranges (worker/range.js); email shows the photo with a link to watch it on the site.
 // youtube: a YouTube ID or watch URL, played like an episode: the photo with a play button, and nothing loads from
 // YouTube until the reader presses play (16 Dec 2026). A note takes video or youtube, not both.
-const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video", "youtube"];
+// A youtube.com/shorts/<id> URL plays upright (9:16) and needs poster: a 9:16 image for the play button (16 Dec 2026).
+// The photo still makes the home card, the feed, the email and link previews.
+const NOTE_OPTIONAL = ["dek", "linkedin", "tool", "photoCaption", "shareImage", "podcast", "video", "youtube", "poster"];
 const VIDEO_MAX = 25 * 1024 * 1024; // Cloudflare's per-file limit for static assets
 
 function loadNotes(dir) {
@@ -304,10 +306,14 @@ function loadNotes(dir) {
       else if (statSync(join(ROOT, meta.video)).size > 20 * 1024 * 1024) warn(where, `video ${meta.video} is over 20 MB; aim for under 15 MB`);
     }
     const youtube = meta.youtube ? youtubeId(meta.youtube) : "";
-    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID or its https://www.youtube.com/watch?v=... URL`);
+    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID, its https://www.youtube.com/watch?v=... URL, or a https://www.youtube.com/shorts/... URL`);
     if (meta.youtube && meta.video) fail(where, `use video or youtube, not both`);
+    const tall = /\/shorts\//.test(meta.youtube || "");
+    if (tall && !meta.poster) fail(where, `a YouTube Short needs poster: a 9:16 image in /notes/assets/ for its play button`);
+    if (meta.poster && !tall) fail(where, `poster is only for a youtube.com/shorts/ URL`);
+    if (meta.poster && !existsSync(join(ROOT, meta.poster))) fail(where, `poster ${meta.poster} doesn't exist`);
     if (/^\s*</m.test(body)) warn(where, "raw HTML in the body; ask the build before using it");
-    notes.push({ file, meta, body, youtube, html: renderMarkdown(body) });
+    notes.push({ file, meta, body, youtube, tall, html: renderMarkdown(body) });
   }
   // newest first
   return notes.sort((a, b) => (a.meta.date < b.meta.date ? 1 : a.meta.date > b.meta.date ? -1 : 0));
@@ -335,7 +341,7 @@ const isoDuration = (t) => {
 // The YouTube video ID, from a bare ID or any watch, youtu.be, embed or live URL.
 function youtubeId(v) {
   if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
-  const m = String(v).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/);
+  const m = String(v).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/);
   return m ? m[1] : "";
 }
 
@@ -359,7 +365,7 @@ function loadEpisodes(dir) {
     if (meta.episode && numbers.has(meta.episode)) fail(where, `episode ${meta.episode} is already used`);
     numbers.add(meta.episode);
     const youtube = meta.youtube ? youtubeId(meta.youtube) : "";
-    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID or its https://www.youtube.com/watch?v=... URL`);
+    if (meta.youtube && !youtube) fail(where, `youtube must be the video's ID, its https://www.youtube.com/watch?v=... URL, or a https://www.youtube.com/shorts/... URL`);
     const full = meta.full ? youtubeId(meta.full) : "";
     if (meta.full && !full) fail(where, `full must be the full episode's YouTube ID or its https://www.youtube.com/watch?v=... URL`);
     if (meta.duration && !TIME.test(meta.duration)) fail(where, `duration must look like 1:02:15 or 48:30`);
@@ -833,9 +839,10 @@ const videoPrint = (p) => {
 };
 // A note's YouTube video: the episode player (the photo with a play button; VIDEO_SCRIPT loads YouTube on press).
 const youtubePrint = (p) => {
-  const [w, h] = photoSize(p.meta.photo);
-  return `<div class="video" id="video" data-yt="${escAttr(p.youtube)}" data-title="${escAttr(p.meta.title)}">
-      <a class="video-play" href="${ytWatch(p.youtube)}" aria-label="Play the video: ${escAttr(p.meta.title)}"><img src="${escAttr(p.meta.photo)}" width="${w}" height="${h}" alt="${escAttr(p.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
+  const img = p.tall ? p.meta.poster : p.meta.photo;
+  const [w, h] = photoSize(img);
+  return `<div class="video${p.tall ? " video--tall" : ""}" id="video" data-yt="${escAttr(p.youtube)}" data-title="${escAttr(p.meta.title)}">
+      <a class="video-play" href="${ytWatch(p.youtube)}" aria-label="Play the video: ${escAttr(p.meta.title)}"><img src="${escAttr(img)}" width="${w}" height="${h}" alt="${p.tall ? "" : escAttr(p.meta.photoAlt)}"><span class="video-btn" aria-hidden="true">▶ Play</span></a>
     </div>
     <p class="video-note">Plays from YouTube in privacy-enhanced mode. Nothing loads from YouTube until you press play. <a href="/privacy/">Privacy</a>.</p>`;
 };
@@ -882,7 +889,7 @@ function notePage(p, list) {
         "@type": "VideoObject",
         name: p.meta.title,
         description: p.meta.description,
-        thumbnailUrl: absUrl(p.meta.photo),
+        thumbnailUrl: absUrl(p.tall ? p.meta.poster : p.meta.photo),
         uploadDate: `${p.meta.date}T12:00:00Z`,
         embedUrl: `https://www.youtube-nocookie.com/embed/${p.youtube}`,
         url: ytWatch(p.youtube),

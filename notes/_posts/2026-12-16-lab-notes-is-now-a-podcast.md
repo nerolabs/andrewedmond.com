@@ -4,6 +4,8 @@ slug: lab-notes-is-now-a-podcast
 date: 2026-12-16
 photo: /notes/assets/lab-notes-is-now-a-podcast.jpg
 photoAlt: Andrew in conversation with each of the four guests, Dan Landeck, Trevor Salmon, Sara Negm and Dan Yoon, in a two-by-two grid.
+youtube: https://www.youtube.com/shorts/o3lPf0t0WYQ
+poster: /notes/assets/lab-notes-is-now-a-podcast-short.jpg
 description: Four conversations with builders who have a long career behind them and are building something new with AI. All four are out.
 ---
 

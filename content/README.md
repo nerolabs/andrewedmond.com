@@ -58,6 +58,7 @@ Everything else (layout, CSS, `build.mjs`, redirects, the workflow) belongs to t
 | `tool` | no | A tool's slug from `content/tools/`. The note then ends with that download beside the sign-up |
 | `video` | no | `/notes/assets/<file>.mp4`, shown in place of the photo. The photo becomes the video's poster, so make it a still from the video, the same shape. H.264 with faststart, under 15 MB (the build fails over 25 MB). Email shows the photo with a "Watch the video" link. Never put a `<video>` tag in the body |
 | `youtube` | no | A YouTube watch URL or ID, for a video that lives on YouTube. The page shows the photo with a play button, as on episode pages, and nothing loads from YouTube until the reader presses play. Make the photo a 16:9 still from the video. Use `video` or `youtube`, not both. Email shows the photo with a "Watch the video" link |
+| `poster` | for a Short | With `youtube: https://www.youtube.com/shorts/<id>`, a 9:16 image in `/notes/assets/` for the play button. The Short plays upright in place of the photo. The photo still makes the home card, the feed, the email and link previews |
 
 Any other field fails the build, which catches typos such as `photoalt`.
 
