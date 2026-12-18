@@ -231,7 +231,7 @@ function loadPage(name, required) {
 // home: heading = the sign-up box title (falls back to the button text).
 const OPTIONAL_SLOTS = { studio: ["intro"], privacy: [], home: ["heading"], "next-note": ["date", "signup", "button"] };
 
-// Episode pages' sign-up box can name next Tuesday's note (content/pages/next-note.md). It shows only while that
+// Episode pages' sign-up box can name the next note (content/pages/next-note.md). It shows only while that
 // note is still to come: once a note dated on or after it is published, or the date has passed, the box goes back
 // to the home page's line. Empty slots also mean the home page's line.
 let NEXT_BOX;
@@ -1461,7 +1461,7 @@ ${feedItems}
 
 > ${HOME.meta.description}
 
-Lab Notes: a weekly note about what Andrew built, what broke, and what it taught him. Every note: ${SITE}/notes/ (RSS: ${SITE}/feed.xml).
+Lab Notes: notes about what Andrew built, what broke, and what it taught him. Every note: ${SITE}/notes/ (RSS: ${SITE}/feed.xml).
 
 ## Lab Notes
 

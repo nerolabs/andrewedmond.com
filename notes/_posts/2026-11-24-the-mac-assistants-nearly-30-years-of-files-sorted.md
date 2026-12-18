@@ -31,7 +31,7 @@ Google Drive became 647 files sorted, and 33 forgotten "anyone with the link" sh
 
 Gmail went from 131,716 messages to about 43,000, with more than 88,000 stale, old, or junk emails deleted. Inside the backup were 1,829 chat logs from 2007 to 2013 I'd forgotten existed!
 
-*[Get next Tuesday's note by email ↓](#signup-email)*
+*[Get the next note by email ↓](#signup-email)*
 
 With my Photos, 106,678 items became about 40,600. The old library had been imported three times, and some 2012 videos existed in five copies of up to 4 GB each.
 
@@ -49,6 +49,6 @@ My favourite bug: I was sure two of my Macs were fighting each other. They weren
 
 I made this easy to do yourself: download [my Mac organizer handoff](/tools/mac-organizer-handoff/), hand it to Claude Code, and try it.
 
-I write one of these every Tuesday. Get them by email below.
+Get the next one by email below.
 
 Still building.

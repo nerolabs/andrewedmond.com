@@ -18,7 +18,7 @@ For two months, many hours a day, I built it with AI. 1,193 commits. 216,787 lin
 
 On 22 September I shelved it, throwing away months of effort as "can't do it". I found either my limits, or AI's limits. The distributed storage network was actually pretty easy - I have a prototype of it up and running today. The decentralized trust layer broke me, and broke every AI effort I threw at it.
 
-*[Get next Tuesday's note by email ↓](#signup-email)*
+*[Get the next note by email ↓](#signup-email)*
 
 Building a full distributed trust layer for storage networks without money incentives is hard, maybe impossible, but I had fooled myself to thinking it was working, for a short time, anyway. I asked AI to go past the current academic research on the topic, and it did, but not by very far. BTW, you would not believe the amount of academic research in this space!
 

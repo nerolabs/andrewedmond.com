@@ -153,7 +153,7 @@ Lab Notes has two sections: the written notes at `/notes/` and the podcast at `/
 4. `content/pages/podcast.md` holds the `/podcast/` page copy: `intro` (one line under the title) and `description` (search and link previews). It must exist once the first episode does.
 5. Push a branch named `episode/<slug>` (or `copy/<slug>`), open a pull request, and merge after the check passes and Andrew has approved it. Content branches may touch `podcast/_episodes/`, `podcast/assets/` and `content/pages/`.
 
-## Name next Tuesday's note on episode pages
+## Name the next note on episode pages
 
 On episode pages only, the sign-up box can name the next note. `content/pages/next-note.md` holds it:
 

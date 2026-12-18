@@ -12,7 +12,7 @@ I've written Lab Notes every Tuesday since November. It's what I'm building, wha
 
 The guests are builders. Mostly people with a long career behind them who are making something new with AI, often on their own for the first time.
 
-*[Get next Tuesday's note by email ↓](#signup-email)*
+*[Get the next note by email ↓](#signup-email)*
 
 The first is Dan Landeck. Dan and I worked together at PopCap Games. He built the first build of Plants vs. Zombies the public ever played, then spent years at Xbox deciding what was ready to be seen. This year he built SafeEats and Sheepdog on his own with Claude Code, and he started a company called Kid With A Quarter.
 
