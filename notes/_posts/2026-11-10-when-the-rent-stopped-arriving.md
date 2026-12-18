@@ -24,7 +24,7 @@ Then came a private portal: an intake form to verified affected owners, an organ
 
 With written guides, and effective leadership, all these owners coordinated filing with the state licensing department, the Attorney General, Seattle Police and the FBI's internet crime centre. Pro se Civil suits followed in King County, all without an attorney charging $800 an hour.
 
-*[Get next Tuesday's note by email ↓](#signup-email)*
+*[Get the next note by email ↓](#signup-email)*
 
 A local paper (the West Seattle Blog) ran an in-depth story.
 
