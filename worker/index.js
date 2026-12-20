@@ -2,6 +2,7 @@
 // The Worker runs first on every request (wrangler.toml), so redirects, 410s and security headers apply everywhere.
 import { verifyGithub } from "./oidc.js";
 import { send } from "./send.js";
+import { PRIVATE, privateFile } from "./private.js";
 import { withRange } from "./range.js";
 import { confirm, subscribe, unsubscribe } from "./subscribe.js";
 
@@ -93,6 +94,14 @@ export default {
     if (REDIRECTS[path]) return Response.redirect(new URL(REDIRECTS[path], url).toString(), 301);
     if (/^\/_(email|media)\//.test(url.pathname)) return secure(await notFound(env, url, 404)); // read by the Worker only
     if (GONE.test(url.pathname)) return secure(await notFound(env, url, 410));
+    const priv = PRIVATE.exec(url.pathname);
+    if (priv) {
+      const res = await privateFile(request, env, priv[1]);
+      if (!res) return secure(await notFound(env, url, 404));
+      const out = secure(res);
+      out.headers.set("Referrer-Policy", "no-referrer"); // links inside the file never reveal its address
+      return out;
+    }
 
     const res = await env.ASSETS.fetch(request);
     if (request.method === "GET" && res.status === 200 && TOOL_FILE.test(url.pathname)) {
