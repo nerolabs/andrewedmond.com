@@ -18,6 +18,12 @@ database_name = "andrewedmond"
 database_id = "6ff68678-6923-4793-9666-198531fda3a6" # MFL request #222
 migrations_dir = "migrations"
 
+# Unlisted files shared by secret link (worker/private.js; Andrew, 20 Dec 2026). The bucket is private: no public
+# access, no r2.dev URL. Object keys are never committed.
+[[r2_buckets]]
+binding = "PRIVATE"
+bucket_name = "andrewedmond-private"
+
 [vars]
 SITE_URL = "https://www.andrewedmond.com"
 MAIL_FROM = "Andrew Edmond <notes@andrewedmond.com>" # Andrew, 11 Nov 2026
