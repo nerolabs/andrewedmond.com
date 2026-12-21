@@ -4,7 +4,7 @@ slug: my-family-name-isnt-really-my-family-name
 date: 2026-12-21
 photo: /notes/assets/my-family-name-isnt-really-my-family-name.jpg
 photoAlt: My grandfather's draft card. Someone has drawn a line through Sartirana and underlined Edmond.
-video: /notes/assets/my-family-name-isnt-really-my-family-name.mp4
+youtube: https://www.youtube.com/watch?v=zjGobdmsYZU
 poster: /notes/assets/my-family-name-isnt-really-my-family-name-poster.jpg
 tool: family-history-prompt
 description: A Christmas gift for my family: two AIs, one family history, and the court order that changed our name.
