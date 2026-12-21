@@ -17,6 +17,14 @@ const REDIRECTS = {
   "/tools/handoff/": "/tools/mac-organizer-handoff/",
   "/tools/handoff/HANDOFF.md/": "/tools/mac-organizer-handoff/MAC_ORGANIZER_HANDOFF.md",
 };
+// Tool links people type by hand get cut short: on TikTok and Instagram a link in a comment can't be clicked, and the
+// line wraps after "family-" (MFL Marketing, 22 Dec 2026). Any cut-off start of one of these addresses, past the
+// shortest prefix given, goes to the whole one.
+const CUT_OFF_LINKS = [{ from: "/tools/family", to: "/tools/family-history-prompt/" }];
+const cutOff = (pathname) => {
+  const p = pathname.replace(/\/$/, "");
+  return CUT_OFF_LINKS.find(({ from, to }) => p.startsWith(from) && to.startsWith(p) && pathname !== to)?.to;
+};
 // The blog was retired on 11 Nov 2026 (Andrew). 410 tells search engines it's gone on purpose.
 const GONE = /^\/blog(\/|$)/;
 // Tool files (e.g. the Mac organizer handoff). Each successful GET adds one to that day's count.
@@ -92,6 +100,8 @@ export default {
 
     const path = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
     if (REDIRECTS[path]) return Response.redirect(new URL(REDIRECTS[path], url).toString(), 301);
+    const whole = cutOff(url.pathname);
+    if (whole) return Response.redirect(new URL(whole, url).toString(), 301);
     if (/^\/_(email|media)\//.test(url.pathname)) return secure(await notFound(env, url, 404)); // read by the Worker only
     if (GONE.test(url.pathname)) return secure(await notFound(env, url, 410));
     const priv = PRIVATE.exec(url.pathname);
