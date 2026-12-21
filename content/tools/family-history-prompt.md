@@ -3,7 +3,7 @@ title: Family history starter prompt
 slug: family-history-prompt
 description: A prompt that makes an AI your family's genealogist, researcher and book designer. It starts with five plain questions. One name, one place and one story is enough.
 file: FAMILY_HISTORY_PROMPT.md
-updated: 2026-12-26
+updated: 2026-12-21
 ---
 
 ## How to use it

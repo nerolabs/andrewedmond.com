@@ -1,7 +1,7 @@
 ---
 title: My family name isn't really my family name
 slug: my-family-name-isnt-really-my-family-name
-date: 2026-12-26
+date: 2026-12-21
 photo: /notes/assets/my-family-name-isnt-really-my-family-name.jpg
 photoAlt: My grandfather's draft card. Someone has drawn a line through Sartirana and underlined Edmond.
 video: /notes/assets/my-family-name-isnt-really-my-family-name.mp4
