@@ -8,7 +8,7 @@ updated: 2026-12-26
 
 ## How to use it
 
-**To start tonight, in a chat.** Copy the prompt into ChatGPT or Claude and send it. It asks you five questions. Answer what you can: rough guesses and "I don't know" help too. You'll have a first family tree and a few discoveries in an evening.
+**To start tonight, in a chat.** Open the download, copy all of it into ChatGPT or Claude, and send it. It asks you five questions. Answer what you can: rough guesses and "I don't know" help too. You'll have a first family tree and a few discoveries in an evening.
 
 **For the full book, with an agent.** The book and the film need an AI that can search records and save its work on your computer over several days. I used Claude Code first, then Codex.
 
