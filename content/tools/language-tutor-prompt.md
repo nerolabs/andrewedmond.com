@@ -1,7 +1,7 @@
 ---
 title: Language tutor and table interpreter prompt
 slug: language-tutor-prompt
-description: Build a private voice tutor and two-way interpreter for your phone, in the language you're learning. You need a computer, a Claude or ChatGPT subscription, and OpenAI credit.
+description: Build a private voice tutor and two-way interpreter for your phone, in the language you're learning. You need a computer, a Claude or ChatGPT subscription, and OpenAI credits.
 file: BUILD_YOUR_OWN_TUTOR.md
 updated: 2027-01-02
 ---
